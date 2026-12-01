@@ -231,3 +231,13 @@ body.hints .story { --lh:1.9; }
 /* the drop cap belongs to the first line of prose, not to a "Part I" heading */
 .sec.first > p:has(> b:only-child)::first-letter { float:none; font:inherit; color:inherit; padding:0; }
 .sec.first > p:has(> b:only-child) + p::first-letter { float:left; font:600 3.4em/.82 var(--font); color:var(--acc); padding:.08em .1em 0 0; }
+
+/* one page per story: no dock at the bottom, the way on is at the end */
+body.reading .after { padding-bottom:40vh; }
+.tbc { font:italic 400 calc(var(--fs) * .95) var(--font); color:var(--dim); text-align:center; margin:0 0 30px; }
+.endnext { display:flex; justify-content:center; margin:34px 0 10px; }
+.endnext button { border:0; border-radius:99px; padding:12px 22px; font:500 15px var(--ui); display:flex; align-items:center; gap:8px;
+                  background:var(--acc); color:var(--acc-ink); box-shadow:var(--shadow); }
+.skiprow { display:flex; justify-content:center; margin:-22px 0 30px; }
+.linkbtn { border:0; background:none; color:var(--dim); font:500 13.5px var(--ui); padding:8px 10px; border-radius:8px; }
+.linkbtn:hover, .linkbtn:active { background:var(--sunk); color:var(--fg); }

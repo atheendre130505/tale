@@ -71,20 +71,40 @@
    ],
    "glossary": [
     {
+     "word": "confectioner’s",
+     "hint": "candy shop"
+    },
+    {
      "word": "guttersnipes",
      "hint": "street urchins"
+    },
+    {
+     "word": "provocations",
+     "hint": "temptations"
     },
     {
      "word": "listless",
      "hint": "lacking energy"
     },
     {
-     "word": "exactitude",
-     "hint": "great precision"
+     "word": "disinherited",
+     "hint": "cut from will"
+    },
+    {
+     "word": "indigestible",
+     "hint": "hard to digest"
     },
     {
      "word": "cogitation",
-     "hint": "deep thought"
+     "hint": "deep thinking"
+    },
+    {
+     "word": "spectral",
+     "hint": "ghostly"
+    },
+    {
+     "word": "disfigurement",
+     "hint": "physical defect"
     },
     {
      "word": "embittered",
@@ -99,12 +119,12 @@
      "hint": "stubborn"
     },
     {
-     "word": "hitherto",
-     "hint": "previously"
+     "word": "dapper",
+     "hint": "neat and stylish"
     },
     {
-     "word": "dapper",
-     "hint": "neatly dressed"
+     "word": "antagonism",
+     "hint": "active hostility"
     }
    ],
    "ask": [
@@ -129,14 +149,14 @@
    "id": "2026-11-29-the-machine-stops-p1",
    "title": "The Machine Stops",
    "dek": "In a subterranean world where humans live entirely through a global machine, a mother and son clash over the value of direct, physical experience.",
-   "kind": "story",
+   "kind": "novella",
    "origin": "classic",
    "genre": "Sci-fi",
    "minutes": 12,
    "words": 2770,
    "sections": [
     {
-     "body": "## Part I\n\nThe Airship\n\nImagine, if you can, a small room, hexagonal in shape, like the cell of a bee. It is lighted neither by window nor by lamp, yet it is filled with a soft radiance. There are no apertures for ventilation, yet the air is fresh. There are no musical instruments, and yet, at the moment that my meditation opens, this room is throbbing with melodious sounds. An armchair is in the centre, by its side a reading-desk⁠—that is all the furniture. And in the armchair there sits a swaddled lump of flesh⁠—a woman, about five feet high, with a face as white as a fungus. It is to her that the little room belongs.\n\nAn electric bell rang.\n\nThe woman touched a switch and the music was silent.\n\n“I suppose I must see who it is,” she thought, and set her chair in motion. The chair, like the music, was worked by machinery, and it rolled her to the other side of the room, where the bell still rang importunately.\n\n“Who is it?” she called. Her voice was irritable, for she had been interrupted often since the music began. She knew several thousand people; in certain directions human intercourse had advanced enormously.\n\nBut when she listened into the receiver, her white face wrinkled into smiles, and she said:\n\n“Very well. Let us talk, I will isolate myself. I do not expect anything important will happen for the next five minutes⁠—for I can give you fully five minutes, Kuno. Then I must deliver my lecture on ‘Music during the Australian Period.’ ”\n\nShe touched the isolation knob, so that no one else could speak to her. Then she touched the lighting apparatus, and the little room was plunged into darkness.\n\n“Be quick!” she called, her irritation returning. “Be quick, Kuno; here I am in the dark wasting my time.”"
+     "body": "## Part I · The Airship\n\nImagine, if you can, a small room, hexagonal in shape, like the cell of a bee. It is lighted neither by window nor by lamp, yet it is filled with a soft radiance. There are no apertures for ventilation, yet the air is fresh. There are no musical instruments, and yet, at the moment that my meditation opens, this room is throbbing with melodious sounds. An armchair is in the centre, by its side a reading-desk⁠—that is all the furniture. And in the armchair there sits a swaddled lump of flesh⁠—a woman, about five feet high, with a face as white as a fungus. It is to her that the little room belongs.\n\nAn electric bell rang.\n\nThe woman touched a switch and the music was silent.\n\n“I suppose I must see who it is,” she thought, and set her chair in motion. The chair, like the music, was worked by machinery, and it rolled her to the other side of the room, where the bell still rang importunately.\n\n“Who is it?” she called. Her voice was irritable, for she had been interrupted often since the music began. She knew several thousand people; in certain directions human intercourse had advanced enormously.\n\nBut when she listened into the receiver, her white face wrinkled into smiles, and she said:\n\n“Very well. Let us talk, I will isolate myself. I do not expect anything important will happen for the next five minutes⁠—for I can give you fully five minutes, Kuno. Then I must deliver my lecture on ‘Music during the Australian Period.’ ”\n\nShe touched the isolation knob, so that no one else could speak to her. Then she touched the lighting apparatus, and the little room was plunged into darkness.\n\n“Be quick!” she called, her irritation returning. “Be quick, Kuno; here I am in the dark wasting my time.”"
     },
     {
      "body": "But it was fully fifteen seconds before the round plate that she held in her hands began to glow. A faint blue light shot across it, darkening to purple, and presently she could see the image of her son, who lived on the other side of the earth, and he could see her.\n\n“Kuno, how slow you are.”\n\nHe smiled gravely.\n\n“I really believe you enjoy dawdling.”\n\n“I have called you before, mother, but you were always busy or isolated. I have something particular to say.”\n\n“What is it, dearest boy? Be quick. Why could you not send it by pneumatic post?”\n\n“Because I prefer saying such a thing. I want⁠—”\n\n“Well?”\n\n“I want you to come and see me.”\n\nVashti watched his face in the blue plate.\n\n“But I can see you!” she exclaimed. “What more do you want?”\n\n“I want to see you not through the Machine,” said Kuno. “I want to speak to you not through the wearisome Machine.”\n\n“Oh, hush!” said his mother, vaguely shocked. “You mustn’t say anything against the Machine.”\n\n“Why not?”\n\n“One mustn’t.”\n\n“You talk as if a god had made the Machine,” cried the other. “I believe that you pray to it when you are unhappy. Men made it, do not forget that. Great men, but men. The Machine is much, but it is not everything. I see something like you in this plate, but I do not see you. I hear something like you through this telephone, but I do not hear you. That is why I want you to come. Come and stop with me. Pay me a visit, so that we can meet face to face, and talk about the hopes that are in my mind.”\n\nShe replied that she could scarcely spare the time for a visit.\n\n“The airship barely takes two days to fly between me and you.”"
@@ -162,16 +182,32 @@
    ],
    "glossary": [
     {
+     "word": "hexagonal",
+     "hint": "six-sided"
+    },
+    {
      "word": "apertures",
-     "hint": "openings or holes"
+     "hint": "openings"
+    },
+    {
+     "word": "swaddled",
+     "hint": "wrapped tightly"
+    },
+    {
+     "word": "radiance",
+     "hint": "bright light"
     },
     {
      "word": "importunately",
-     "hint": "urgently, persistently"
+     "hint": "persistently"
     },
     {
-     "word": "isolation knob",
-     "hint": "privacy switch"
+     "word": "isolate",
+     "hint": "cut off"
+    },
+    {
+     "word": "pneumatic",
+     "hint": "air-powered"
     },
     {
      "word": "nuances",
@@ -182,12 +218,28 @@
      "hint": "hard to measure"
     },
     {
-     "word": "primaeval",
-     "hint": "ancient, primitive"
+     "word": "dissuade",
+     "hint": "talk out of"
+    },
+    {
+     "word": "respirator",
+     "hint": "breathing mask"
     },
     {
      "word": "dyspeptic",
      "hint": "having indigestion"
+    },
+    {
+     "word": "delirium",
+     "hint": "wild excitement"
+    },
+    {
+     "word": "acquiescence",
+     "hint": "silent agreement"
+    },
+    {
+     "word": "ritual",
+     "hint": "set ceremony"
     }
    ],
    "ask": [

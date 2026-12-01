@@ -1,7 +1,7 @@
 # Tale
 
-One or two stories a day, across every genre, read a section at a time with short meanings above the harder words.
-A sister app to Read: same calm page, same reading rules, but fiction.
+One or two stories a day, across every genre, each on one page, with short meanings above the harder words.
+A sister app to Read: the same calm, dark page, but fiction.
 
 It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add to Home screen**. The icon opens it like an
 app and always loads the latest version.
@@ -32,22 +32,28 @@ Every story gets five scores. The highest goes to the top:
 | **Goodreads** | The book's average rating | Curated by hand in `pipeline/catalog.py` (approximate); stories written for Tale have none and are ranked on the other four |
 | **Hook** | How gripping it is | Judged by the model |
 
-There's nothing to rate. Read whatever is at the top. **Skip** (top right in a story) opens the next story and
-puts the skipped one right behind it, so #1 and #2 swap. Your place in it is kept. Your taste is learned quietly
-from that alone: a skip lowers its genre a little, reading a story to the end raises it, and the genre you just read
-steps back a little so the shelf keeps rotating (at most 1.5 points either way). Favourite genres can also be marked in
-Settings if you ever want to. A serial's parts always come in order. The story you've started stays first until you
-finish or skip it.
+Only the top story is shown. There's nothing to rate: read whatever is up next. **Skip** (under it on the home
+screen) puts the next story first and the skipped one right behind it, so #1 and #2 swap. Your place in it is kept.
+Your taste is learned quietly from that alone: a skip lowers its genre a little, reading a story to the end raises it,
+and the genre you just read steps back a little so the shelf keeps rotating (at most 1.5 points either way).
+Favourite genres can also be marked in Settings if you ever want to. A serial's parts always come in order.
 
 ## Reading
-- A story arrives one section at a time: tap **Continue** (or press Space / → on a laptop).
-- **Word hints:** a few plain words sit above the harder words, on first use only, like Kindle's Word Wise. The full
-  list is at the end of each story.
-- **Reading ruler:** a clear band at eye level, with the rest of the page dimmed. Tap any line to move it there.
-- **Ask about this:** select a phrase and ask. Answers never spoil anything beyond what you've read. This needs a free
-  Groq key (or Gemini) in Settings.
-- No counts of what's stored or read, no streaks, no ratings to give. Read stories don't reopen and you can't skip ahead. What you've read and
-  liked stays on the device.
+- The whole story is on one page. At the end: the words with their meanings, where it comes from, and **Finished ·
+  next story**.
+- **Word hints**, always on: a few plain words sit above the harder words, on first use only, like Kindle's Word
+  Wise. The full list is at the end of each story.
+- **Reading ruler**, always on: a clear band at eye level, with the rest of the page dimmed. Tap any line to move it there.
+- Always dark, always the same serif. The only settings are text size and keeping the screen on.
+- No time left, no progress bar, no counts of what's stored or read, no streaks, nothing to rate, nothing to ask.
+  Read stories don't reopen.
+
+## Phone and laptop
+What you've read, exactly where you are in a story (to the line), the skip order and what your skips have taught it
+follow you between devices, with no setup. Each device sends its changes within a few seconds and checks for the
+other's every 15 seconds while open, and at once when you come back to it. It uses Tale's own two tables
+(`tale_progress`, `tale_meta`) in the same Supabase project as Read's sync. The page can read them, and can write only
+through a merge function (`tale_put`): "read" is never undone, and the newer place or skip order wins.
 
 ## Sources
 Only legal ones: public-domain books from [Standard Ebooks](https://standardebooks.org) (proofread editions of Project
@@ -57,7 +63,8 @@ written into the catalogue by hand. Reddit (r/books, r/printSF) is asked how muc
 starts; Reddit often refuses automated requests, and then this simply counts as zero.
 
 ## Setup
-- **Keys:** `.env` (git-ignored) with `GEMINI_API_KEY=...` and/or `GROQ_API_KEY=...`, the same keys Read uses.
+- **Keys (for writing the stories only; the app needs none):** `.env` (git-ignored) with `GEMINI_API_KEY=...` and/or
+  `GROQ_API_KEY=...`, the same keys Read uses.
 - **Local run:** `python pipeline/build.py` writes today's stories; add `--ahead` for tomorrow's too. Other flags:
   `--genre Horror`, `--classic`, `--date 2026-12-24`, `--force`.
 - **Preview:** `python -m http.server 8790 --directory site`, then open http://127.0.0.1:8790.

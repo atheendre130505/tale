@@ -72,7 +72,7 @@ class SEParser(HTMLParser):
                 self.stack[-1]["kids"].append(sec)
             self.stack.append(sec)
             self.secs.append(sec)
-        elif tag == "header":
+        elif tag in ("header", "hgroup"):
             self.header += 1
         elif tag in ("h1", "h2", "h3", "h4", "h5", "h6") and self.stack:
             self.title_buf = []
@@ -92,7 +92,7 @@ class SEParser(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("section", "article") and self.stack:
             self.stack.pop()
-        elif tag == "header":
+        elif tag in ("header", "hgroup"):
             self.header = max(0, self.header - 1)
         elif tag in ("h1", "h2", "h3", "h4", "h5", "h6") and self.title_buf is not None:
             t = _tidy("".join(self.title_buf))
@@ -280,7 +280,8 @@ Return JSON with these keys:
   versus dense, muddled or old-fashioned enough to slow a modern reader down (low).
 - "depth": 0-10. How much it makes you think or feel afterwards: ideas, moral weight, human truth. Pure fluff is low.
 - "hook": 0-10. How gripping it is: how much you want to keep reading.
-- "words": 14 to 30 of the HARDER words or short phrases a general reader (about 14 years old) may not know, each
+- "words": the HARDER words or short phrases a general reader (about 14 years old) may not know: about one for every
+  80 words of text, {n_words} in all (more if the text is old-fashioned), each
   {{"word": exactly as it appears in the text, same spelling and case, "hint": a plain meaning of at most 3 words and
   at most 22 characters}}. Pick uncommon, old-fashioned or technical words; skip names and easy words. The hint must
   not contain the word itself.
@@ -289,15 +290,23 @@ Return JSON with these keys:
 
 
 def annotate(text, what, dek_rule, whole=""):
-    data = llm.generate_json(ANNOTATE_PROMPT.format(what=what, text=text[:14000], dek_rule=dek_rule, whole=whole),
-                             tier="light", system=ANNOTATE_SYSTEM, temperature=0.3, max_tokens=3000)
+    n_words = f"{max(15, min(35, words(text) // 80))} to {max(20, min(45, words(text) // 55))}"
+    data = llm.generate_json(ANNOTATE_PROMPT.format(what=what, text=text[:14000], dek_rule=dek_rule, whole=whole,
+                                                    n_words=n_words),
+                             tier="light", system=ANNOTATE_SYSTEM, temperature=0.3, max_tokens=4000)
     low = text.lower()
     out, seen = [], set()
     for g in data.get("words", []):
         w, h = str(g.get("word", "")).strip(), str(g.get("hint", "")).strip().rstrip(".")
-        if not w or not h or w.lower() in seen or len(h) > 26 or w.lower() in h.lower():
+        if not w or not h or w.lower() in seen or len(h) > 30 or w.lower() in h.lower():
             continue
-        if not re.search(r"(?<![\w])" + re.escape(w.lower()) + r"(?![\w])", low):
+        m = None
+        for cand in (w, w.replace("'", "’"), w.replace("’", "'")):          # the book may use curly apostrophes
+            m = re.search(r"(?<![\w])" + re.escape(cand.lower()) + r"(?![\w])", low)
+            if m:
+                w = text[m.start():m.end()]                       # spelt exactly as in the text
+                break
+        if not m:
             continue                                              # a hint must sit on a word that is really there
         seen.add(w.lower())
         out.append({"word": w, "hint": h})
@@ -308,7 +317,7 @@ def annotate(text, what, dek_rule, whole=""):
         except (TypeError, ValueError):
             return 5.0
     ease = ease_score(text, len(out))
-    return {"words": out[:30], "dek": str(data.get("dek", "")).strip(), "ask": [str(q) for q in data.get("ask", [])][:2],
+    return {"words": out[:45], "dek": str(data.get("dek", "")).strip(), "ask": [str(q) for q in data.get("ask", [])][:2],
             "metrics": {"originality": num("originality"),
                         "clarity": round(0.6 * num("clarity") + 0.4 * ease, 1),   # the model's view, checked by the text
                         "depth": num("depth"), "hook": num("hook")}}

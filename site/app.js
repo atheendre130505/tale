@@ -1,11 +1,9 @@
-// Tale — a calm daily reader for fiction. One or two stories a day across every genre, read a section at a time,
-// with short meanings above the harder words. Everything you do here (what you've read, your likes, your questions,
-// your keys) stays on this device.
+// Tale — a calm daily reader for fiction. One or two stories a day across every genre, each on one page, with short
+// meanings above the harder words. Everything you do here (what you've read, what you skip) stays on this device.
 "use strict";
 
 const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
-const WPM = 240;
 const I = {   // line icons (no emoji anywhere)
   back: '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   gear: '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M3.5 6h8M15.5 6h1M3.5 14h1M8.5 14h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="13.5" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="14" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
@@ -18,9 +16,8 @@ const GENRES = ["Sci-fi", "Fantasy", "Mystery", "Horror", "Romance", "Adventure"
 const KEEP_DAYS = 30;
 
 // ───────── storage (device only) ─────────
-const DEF = { settings: { theme: "auto", font: "source", fs: 19, ruler: true, bionic: false, hints: true, awake: true,
-                          key: "", groq: "", model: "", rulerPos: 0.3, fav: [] },
-              progress: {}, chats: {}, taste: {}, lastGenre: "" };
+const DEF = { settings: { fs: 19, awake: true, rulerPos: 0.3, fav: [] },
+              progress: {}, chats: {}, taste: {}, lastGenre: "", after: {}, metaT: {} };
 let S;
 try { const raw = JSON.parse(localStorage.getItem("tale") || "{}");
       S = { ...structuredClone(DEF), ...raw, settings: { ...DEF.settings, ...(raw.settings || {}) } }; }
@@ -33,19 +30,12 @@ const dayKey = t => new Date(t).toLocaleDateString("en-CA");
   for (const k of Object.keys(S.progress)) if (k.slice(0, 10) < cut) { delete S.progress[k]; delete S.chats[k]; }
 })();
 
-// ───────── look ─────────
-function effectiveTheme() {                                // "auto": dark from 7 pm to 7 am
-  if (S.settings.theme !== "auto") return S.settings.theme;
-  const h = new Date().getHours();
-  return h >= 19 || h < 7 ? "dark" : "light";
-}
-setInterval(() => { if (document.documentElement.dataset.theme !== effectiveTheme()) applySettings(); }, 60000);
+// ───────── look: always dark, serif, with word hints and the reading ruler ─────────
 function applySettings() {
   const st = S.settings, r = document.documentElement;
-  r.dataset.theme = effectiveTheme(); r.dataset.font = st.font;
+  r.dataset.theme = "dark"; r.dataset.font = "source";
   r.style.setProperty("--fs", st.fs + "px");
-  document.body.classList.toggle("ruler-on", !!st.ruler);
-  document.body.classList.toggle("hints", !!st.hints);
+  document.body.classList.add("ruler-on", "hints");
   $('meta[name="theme-color"]').setAttribute("content", getComputedStyle(r).getPropertyValue("--bg").trim() || "#faf9f5");
   setRulerTop();
 }
@@ -61,9 +51,87 @@ async function wake(on) {
 }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return leaving();
-  applySettings();
   if (document.body.classList.contains("reading")) wake(true);
+  sync.check();
 });
+
+// ───────── phone and laptop in step ─────────
+// A small database (Supabase project "read-xp-sync", Tale's own tables) keeps every device in step, with no setup:
+// for each story, whether it's read and exactly where you are in it; plus the skip order and what your skips and
+// finishes have taught it about your taste. Each device sends its changes within a few seconds, checks for the
+// other's every 15 s while open and at once when you come back to it. The server merges: "read" is never undone, the
+// newer place wins, the newer skip order wins. The key is Supabase's public site key, meant to live in page code: it
+// can read, and write only through that merge.
+const SB = "https://nnaurcreujedzmehadom.supabase.co", SBK = "sb_publishable_65MKC44yF7_IlH10WgmLnA_WjbQo9kP";
+const SHARED = ["after", "taste", "lastGenre", "fav"];
+S.after ||= {}; S.metaT ||= {};
+const getShared = k => k === "fav" ? S.settings.fav : S[k];
+const setShared = (k, v) => { if (k === "fav") S.settings.fav = v || []; else S[k] = v ?? (k === "lastGenre" ? "" : {}); };
+function stamp(...ks) { for (const k of ks) S.metaT[k] = Date.now(); }
+const sig = x => JSON.stringify([!!x.done, x.at || 0, x.place || null, x.t || 0]);
+const sync = {
+  since: "", sent: {}, sentMeta: {}, timer: null, busy: null, dirty: false,
+  hdr: { apikey: SBK },
+  rows() { return Object.entries(S.progress).map(([key, p]) => ({ key, done: !!p.done, at: p.at || 0, place: p.place || null, t: p.t || 0 })); },
+  async pull() {
+    if (this.busy) await this.busy.catch(() => {});
+    const q = this.since ? `&updated_at=gt.${encodeURIComponent(this.since)}` : "";
+    const [r, m] = await Promise.all([
+      fetch(`${SB}/rest/v1/tale_progress?select=key,done,at,place,t,updated_at&order=updated_at.asc${q}`, { cache: "no-store", headers: this.hdr }),
+      fetch(`${SB}/rest/v1/tale_meta?select=k,v,t`, { cache: "no-store", headers: this.hdr })]);
+    if (!r.ok || !m.ok) throw new Error(`sync ${r.status}/${m.status}`);
+    const cut = dayKey(Date.now() - KEEP_DAYS * 864e5);
+    let changed = false;
+    for (const x of await r.json()) {
+      if (x.updated_at > this.since) this.since = x.updated_at;
+      this.sent[x.key] = sig(x);                               // the server has this already
+      if (x.key.slice(0, 10) < cut) continue;
+      const l = S.progress[x.key];
+      if (!l) { S.progress[x.key] = { done: x.done, at: x.at, place: x.place, t: x.t }; changed = true; continue; }
+      if (x.done && !l.done) { l.done = true; l.at = x.at; changed = true; }
+      if ((x.t || 0) > (l.t || 0)) { l.place = x.place; l.t = x.t; changed = true; }
+    }
+    for (const x of await m.json()) {
+      this.sentMeta[x.k] = x.t;
+      if ((x.t || 0) > (S.metaT[x.k] || 0)) { setShared(x.k, x.v); S.metaT[x.k] = x.t; changed = true; }
+    }
+    if (changed) save();
+    if (this.rows().some(x => this.sent[x.key] !== sig(x)) || SHARED.some(k => (S.metaT[k] || 0) > (this.sentMeta[k] || 0))) this.soon(500);
+    return changed;
+  },
+  soon(ms = 2000) { this.dirty = true; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), ms); },
+  push(final = false) {
+    if (!this.dirty) return this.busy || Promise.resolve();
+    clearTimeout(this.timer);
+    const run = async () => {
+      this.dirty = false;
+      const rows = this.rows().filter(x => this.sent[x.key] !== sig(x));
+      const meta = {};
+      for (const k of SHARED) if ((S.metaT[k] || 0) > (this.sentMeta[k] || 0)) meta[k] = { v: getShared(k), t: S.metaT[k] };
+      if (!rows.length && !Object.keys(meta).length) return;
+      const r = await fetch(`${SB}/rest/v1/rpc/tale_put`, { method: "POST", keepalive: final,
+        headers: { ...this.hdr, "Content-Type": "application/json" }, body: JSON.stringify({ rows, meta }) });
+      if (!r.ok) throw new Error(r.status);
+      for (const x of rows) this.sent[x.key] = sig(x);
+      for (const k in meta) this.sentMeta[k] = meta[k].t;
+    };
+    return (this.busy = run().catch(() => { this.dirty = true; this.timer = setTimeout(() => this.push(), 30000); })   // offline: try again
+      .finally(() => { this.busy = null; }));
+  },
+  async check() {                                          // look for the other device's changes and follow them
+    if (document.visibilityState !== "visible") return;
+    let changed;
+    try { changed = await this.pull(); } catch { return; }
+    if (!changed || location.hash.startsWith("#/settings")) return;
+    if (!R) return route();                                  // on the shelf: show the new top story
+    if (R.p.done && justFinished !== R.key) return route();  // read on the other device: on to the next
+    const up = await nextUp();
+    if (up && pkey(up.date, up.s) !== R.key && !R.p.done)   // you opened another story there
+      return location.replace(`#/read/${up.date}/${encodeURIComponent(up.s.id)}`);
+    if (Date.now() > (R.settle || 0) && R.p.place) restorePlace();   // moved on in this story there
+  },
+};
+setInterval(() => sync.check(), 15000);
 
 // ───────── data ─────────
 let INDEX = [], ISSUES = {};
@@ -146,7 +214,7 @@ const byline = s => [s.credit?.author, s.credit?.year].filter(Boolean).join(", "
 // ───────── router ─────────
 async function route() {
   const [view, a, b] = location.hash.replace(/^#\/?/, "").split("/");
-  document.body.classList.remove("reading"); wake(false); hidePill(); R = null;
+  document.body.classList.remove("reading"); wake(false); R = null;
   scrollTo(0, 0);
   try {
     if (view === "read") return await renderReader(a, decodeURIComponent(b));
@@ -163,28 +231,22 @@ function greeting() { const h = new Date().getHours(); return h < 5 ? "Good even
 async function renderHome() {
   await loadIndex();
   const q = await readingQueue(), up = q[0] || null;
-  const started = up && S.progress[pkey(up.date, up.s)]?.sec > 1;
+  const started = up && !!S.progress[pkey(up.date, up.s)]?.place;
   app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div>
       <div class="mid"></div><a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>
     <div class="col">
       <div class="hello"><h1>${greeting()}</h1><p>${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p></div>
       ${up ? `<button class="begin" data-go="#/read/${up.date}/${encodeURIComponent(up.s.id)}"><div>
           <div class="lab">${started ? "Continue reading" : "Up next"} · ${esc(up.s.genre)}</div><div class="t">${esc(up.s.title)}</div>
-          ${metricsHTML(up.s)}</div><div class="go">${I.right}</div></button>`
-        : INDEX.length ? `<div class="hello" style="padding:24px 0 34px"><p>You're all caught up. Tomorrow's stories arrive in the morning.</p></div>`
-        : `<div class="hello" style="padding:24px 0 34px"><p>No stories yet. The first ones are written the morning after setup.</p></div>`}
-      ${q.length > 1 ? `<section class="topic"><h2><span>Then, in this order</span><span>Score</span></h2>
-        ${q.slice(1).map(x => `<div class="item static">
-          <div class="t">${esc(x.s.title)}${x.s.series ? ` <small class="part">part ${x.s.series.part}</small>` : ""}</div>
-          <div class="m"><span class="tag">${esc(x.s.genre)}</span><i class="dot"></i>${x.s.minutes} min<i class="dot"></i>${esc(byline(x.s))}<span class="sc">${x.score.toFixed(1)}</span></div>
-          ${metricsHTML(x.s)}</div>`).join("")}</section>` : ""}
-      <p class="note how">Ranked on five scores: how original the story is, how clear and simple the writing is, how much it
-        makes you think, its Goodreads rating, and how gripping it is. Tap Skip in a story to read the next one first.</p>
+          ${metricsHTML(up.s)}</div><div class="go">${I.right}</div></button>
+          ${q.length > 1 ? `<div class="skiprow"><button class="linkbtn" data-act="skip">Skip</button></div>` : ""}`
+        : INDEX.length ? `<div class="hello" style="padding:24px 0 34px"><p>You're all caught up. Tomorrow's stories arrive at midnight.</p></div>`
+        : `<div class="hello" style="padding:24px 0 34px"><p>No stories yet.</p></div>`}
     </div>`;
 }
 
-// ───────── reader ─────────
-let R = null, attached = "", justFinished = null;
+// ───────── reader: the whole story on one page ─────────
+let R = null, justFinished = null;
 
 async function renderReader(date, id) {
   if (!INDEX.length) await loadIndex();
@@ -192,35 +254,27 @@ async function renderReader(date, id) {
   const s = list.find(x => x.id === id);
   if (!s) { location.hash = "#/"; return; }
   if (isRead(date, s) && justFinished !== pkey(date, s)) { location.replace("#/"); return; }   // read stories never reopen
-  if (!isRead(date, s)) {                                  // no skipping ahead: the shelf decides what's next
+  if (!isRead(date, s)) {                                  // no jumping ahead: the shelf decides what's next
     const up = await nextUp();
     if (up && (up.date !== date || up.s.id !== s.id)) { location.replace(`#/read/${up.date}/${encodeURIComponent(up.s.id)}`); return; }
   }
-  const p = (S.progress[pkey(date, s)] ||= { sec: 1, done: false });
-  p.t = Date.now(); save();
-  R = { date, iss, s, p, key: pkey(date, s), used: new Set(), next: p.done ? await nextUp() : null, togo: (await readingQueue()).length };
-  attached = "";
+  const p = (S.progress[pkey(date, s)] ||= { done: false });
+  p.t = Date.now(); save(); sync.soon();
+  R = { date, iss, s, p, key: pkey(date, s), used: new Set() };
   document.body.classList.add("reading"); wake(true);
   const sc = scoreOf(s);
   app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/" aria-label="Shelf">${I.back}</a>
-      <div class="mid">${esc(s.genre)}</div><div class="right" id="left"></div>
-      ${p.done || R.togo < 2 ? "" : `<button class="installbtn" data-act="skip">Skip</button>`}</div><div class="prog"><i id="prog"></i></div></div>
+      <div class="mid">${esc(s.genre)}</div></div></div>
     <article class="story">
       <div class="kicker">${esc(s.genre)}</div>
       <h1>${esc(s.title)}</h1>
       <div class="series">${esc(kindLine(s))}</div>
       ${s.dek ? `<p class="dek">${esc(s.dek)}</p>` : ""}
-      <div class="meta">${esc(byline(s))}<i class="dot"></i>${s.minutes} min read<i class="dot"></i><span title="Average of the five scores${sc.taste ? `, ${sc.taste > 0 ? "+" : ""}${sc.taste.toFixed(1)} for your taste` : ""}">Score ${sc.total.toFixed(1)}</span></div>
+      <div class="meta">${esc(byline(s))}<i class="dot"></i><span title="Average of the five scores${sc.taste ? `, ${sc.taste > 0 ? "+" : ""}${sc.taste.toFixed(1)} for your taste` : ""}">Score ${sc.total.toFixed(1)}</span></div>
       ${metricsHTML(s)}
-      <div id="thread"></div><div id="end"></div><div class="after"></div>
-    </article>
-    <div class="dock"><div class="in"><div class="cont" id="cont"></div>
-      <form class="composer" id="composer"><div id="att"></div>
-        <div class="crow"><textarea id="q" rows="1" placeholder="Ask about this story" enterkeyhint="send"></textarea>
-        <button class="send" id="send" type="submit" aria-label="Send" disabled>${I.up}</button></div></form></div></div>`;
-  $("#thread").innerHTML = s.sections.slice(0, p.sec).map((_, k) => sectionHTML(k)).join("");
-  bindComposer();
-  drawBottom();
+      <div id="thread">${s.sections.map((_, k) => sectionHTML(k)).join("")}</div><div id="end"></div><div class="after"></div>
+    </article>`;
+  drawEnd();
   const firstP = $(".sec p");
   rulerH = firstP ? parseFloat(getComputedStyle(firstP).lineHeight) : S.settings.fs * 1.7;
   setRulerTop();
@@ -228,34 +282,17 @@ async function renderReader(date, id) {
 }
 
 function sectionHTML(k) {
-  const sec = R.s.sections[k];
-  return `<section class="sec${k === 0 ? " first" : ""}" data-sec="${k}">${md(sec.body, { bionic: S.settings.bionic, gloss: S.settings.hints ? R.s.glossary : null, used: R.used })}</section>
-    <div class="qa" data-qa="${k}">${(S.chats[R.key] || []).filter(c => c.sec === k).map(turnHTML).join("")}</div>`;
-}
-const turnHTML = c => `<div class="turn-you">${c.quote ? `<span class="quote">${esc(c.quote.slice(0, 240))}</span>` : ""}${esc(c.q)}</div><div class="turn-ai">${md(c.a)}</div>`;
-
-function drawBottom() {
-  const { s, p } = R;
-  const left = s.sections.slice(p.sec).reduce((n, x) => n + x.body.split(/\s+/).length, 0);
-  $("#left").textContent = p.done ? "read" : `${Math.max(1, Math.round(left / WPM + .4))} min left`;
-  $("#prog").style.width = (100 * (p.done ? 1 : p.sec / (s.sections.length + 1))) + "%";
-  const c = $("#cont");
-  if (p.sec < s.sections.length) c.innerHTML = `<button data-act="continue">${I.down}<span>Continue</span></button>`;
-  else if (!p.done) c.innerHTML = `<button class="primary" data-act="finish"><span>${s.series && !s.series.last ? "Finish this part" : "The end"}</span></button>`;
-  else {
-    drawEnd();
-    c.innerHTML = R.next ? `<button class="primary" data-go="#/read/${R.next.date}/${encodeURIComponent(R.next.s.id)}"><span>Next: ${esc(R.next.s.title)}</span>${I.right}</button>`
-                         : `<button data-go="#/"><span>You've read everything on the shelf</span></button>`;
-  }
+  return `<section class="sec${k === 0 ? " first" : ""}" data-sec="${k}">${md(R.s.sections[k].body, { gloss: R.s.glossary, used: R.used })}</section>`;
 }
 
 function drawEnd() {
   const s = R.s;
   $("#end").innerHTML = `<div class="end">
+    <p class="tbc">${s.series && !s.series.last ? "To be continued." : "The end."}</p>
     ${s.glossary?.length ? `<h4>Words from this ${s.series ? "part" : "story"}</h4><ul class="wordlist">${s.glossary.map(g => `<li><b>${esc(g.word)}</b>${esc(g.hint)}</li>`).join("")}</ul>` : ""}
-    ${s.ask?.length ? `<h4>Talk about it</h4><div class="chiprow">${s.ask.map(q => `<button class="chip" data-askq="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}
     <h4>About</h4><p class="credit">${esc(s.series ? s.series.title : s.title)}${s.credit?.author ? ` · ${esc(s.credit.author)}` : ""}${s.credit?.year ? `, ${s.credit.year}` : ""}<br>
       ${esc(s.credit?.license || "")}${s.credit?.url ? ` · <a href="${esc(s.credit.url)}" target="_blank" rel="noopener">the whole book</a>` : ""}</p>
+    <div class="endnext"><button class="primary" data-act="done"><span>${R.p.done ? "Back to the shelf" : "Finished · next story"}</span>${I.right}</button></div>
   </div>`;
 }
 
@@ -293,7 +330,7 @@ function lineRectAt(x, y) {
   return { top: mid - lh / 2, h: lh };
 }
 document.addEventListener("click", e => {
-  if (!S.settings.ruler || !R || !e.target.closest(".story") || e.target.closest("button, a, summary") || !getSelection().isCollapsed) return;
+  if (!R || !e.target.closest(".story") || e.target.closest("button, a, summary") || !getSelection().isCollapsed) return;
   const line = lineRectAt(e.clientX, e.clientY);
   const lh = line?.h || S.settings.fs * 1.7;
   const top = clampRuler(line ? line.top : e.clientY - lh / 2, lh);
@@ -314,9 +351,11 @@ let placeT;
 addEventListener("scroll", () => { if (R) { clearTimeout(placeT); placeT = setTimeout(setPlace, 400); } }, { passive: true });
 function setPlace() {
   if (!R || !document.body.classList.contains("reading") || Date.now() < (R.settle || 0)) return;
-  R.p.place = placeNow(); save();
+  const pl = placeNow(), old = R.p.place;
+  if (old && old.k === pl.k && Math.abs(old.f - pl.f) < 0.02) return;
+  R.p.place = pl; R.p.t = Date.now(); save(); sync.soon();
 }
-function leaving() { setPlace(); }
+function leaving() { setPlace(); sync.push(true); }
 addEventListener("pagehide", leaving);
 function restorePlace() {
   const pl = R.p.place;
@@ -329,142 +368,44 @@ function restorePlace() {
   document.fonts?.ready.then(go);
 }
 
-function cont() {
-  const { s, p } = R;
-  if (p.sec >= s.sections.length) return;
-  p.sec++;
-  const k = p.sec - 1;
-  $("#thread").insertAdjacentHTML("beforeend", sectionHTML(k));
-  drawBottom();
-  scrollToEl($(`[data-sec="${k}"]`));
-  p.place = { k, f: 0 }; R.settle = Date.now() + 1200; save();
-}
 function markRead(key) {
-  const p = (S.progress[key] ||= { sec: 1 });
+  const p = (S.progress[key] ||= {});
   if (!p.done) {
     p.done = true; p.at = Date.now();
     const g = R?.s.genre;
     if (g) S.taste[g] = Math.min(3, Math.round(((S.taste[g] || 0) + 0.15) * 100) / 100);   // read to the end: a little up
   }
   S.lastGenre = R?.s.genre || S.lastGenre;
-  save();
+  p.t = Date.now();
+  stamp("taste", "lastGenre");
+  save(); sync.soon(300);
 }
-async function finish() { justFinished = R.key; markRead(R.key); $(".installbtn")?.remove(); R.next = await nextUp(); drawBottom(); setTimeout(() => scrollToEl($("#end")), 60); }
-// Skip: open the next story and put this one right behind it. Your place in it is kept. A skip also nudges its genre
-// down a little (finishing one nudges it back up), which is the only way your taste is learned: no ratings to give.
+async function done() {
+  markRead(R.key);
+  await sync.push();                                     // tell the other device before moving on
+  const n = await nextUp();
+  location.hash = n ? `#/read/${n.date}/${encodeURIComponent(n.s.id)}` : "#/";
+}
+
+// Skip (on the shelf): the next story moves to the top and the skipped one sits right behind it, so 1 becomes 2 and
+// 2 becomes 1. Your place in it is kept. A skip also nudges its genre down a little (finishing one nudges it back up);
+// that is the only way your taste is learned: there's nothing to rate.
 async function skip() {
-  const q = await readingQueue(), i = q.findIndex(x => pkey(x.date, x.s) === R.key), n = q[i === 0 ? 1 : 0];
-  if (!n) return toast("Nothing else on the shelf yet");
-  (S.after ||= {})[R.key] = pkey(n.date, n.s);
-  delete S.after[pkey(n.date, n.s)];                     // skipping back and forth just swaps the two again
-  R.p.t = 0;
-  const g = R.s.genre;
-  S.taste[g] = Math.max(-3, Math.round(((S.taste[g] || 0) - 0.3) * 100) / 100);
-  setPlace(); save();
-  (S.progress[pkey(n.date, n.s)] ||= { sec: 1, done: false }).t = Date.now(); save();
-  location.hash = `#/read/${n.date}/${encodeURIComponent(n.s.id)}`;
-}
-
-// ───────── selection → attach to the question box ─────────
-const pill = $("#askpill");
-let selQuote = "", selSec = 0;
-function hidePill() { pill.hidden = true; }
-document.addEventListener("selectionchange", () => {
-  clearTimeout(pill._t);
-  pill._t = setTimeout(() => {
-    const sel = getSelection();
-    const text = sel && !sel.isCollapsed ? sel.toString().trim() : "";
-    const node = sel?.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
-    const sec = node?.closest?.(".sec");
-    if (!text || text.length < 3 || !sec || !R) return hidePill();
-    selQuote = text; selSec = +sec.dataset.sec;
-    const rc = sel.getRangeAt(0).getBoundingClientRect();
-    pill.style.left = Math.min(innerWidth - 90, Math.max(90, rc.left + rc.width / 2)) + "px";
-    const below = rc.bottom + 52;
-    pill.style.top = (below < innerHeight - 200 ? below : Math.max(70, rc.top - 52)) + "px";
-    pill.hidden = false;
-  }, 250);
-});
-pill.addEventListener("pointerdown", e => e.preventDefault());
-pill.addEventListener("click", () => { hidePill(); attach(selQuote, selSec); getSelection().removeAllRanges(); });
-function attach(text, sec) {
-  attached = text; R.attSec = sec;
-  $("#att").innerHTML = text ? `<div class="attached"><span>${esc(text)}</span><button type="button" data-act="detach" aria-label="Remove">${I.x}</button></div>` : "";
-  $("#q").focus(); updateSend();
-}
-function updateSend() { $("#send").disabled = !$("#q").value.trim(); }
-function bindComposer() {
-  const q = $("#q");
-  q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = Math.min(150, q.scrollHeight) + "px"; updateSend(); });
-  q.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !matchMedia("(pointer:coarse)").matches) { e.preventDefault(); ask(q.value); } });
-  $("#composer").addEventListener("submit", e => { e.preventDefault(); ask(q.value); });
-}
-
-// ───────── asking (Groq or Gemini, streamed, straight from this device; never spoils what you haven't read) ─────────
-async function ask(q) {
-  q = q.trim(); if (!q || !R) return;
-  const quote = attached, sec = attached ? R.attSec : Math.max(0, R.p.sec - 1);
-  attached = ""; $("#att").innerHTML = ""; $("#q").value = ""; $("#q").style.height = "auto"; $("#q").blur(); updateSend();
-  const qa = $(`[data-qa="${sec}"]`);
-  qa.insertAdjacentHTML("beforeend", `<div class="turn-you">${quote ? `<span class="quote">${esc(quote.slice(0, 240))}</span>` : ""}${esc(q)}</div>`);
-  const you = qa.lastElementChild;
-  const out = document.createElement("div"); out.className = "turn-ai typing"; qa.appendChild(out);
-  scrollToEl(you);
-  const groqKey = S.settings.groq, key = S.settings.key;
-  if (!groqKey && !key) { out.className = "turn-ai"; out.innerHTML = `<p>To ask questions, add a free Groq key once in <a href="#/settings">Settings</a> (from console.groq.com).</p>`; return; }
-
-  const s = R.s, readSoFar = s.sections.slice(0, R.p.done ? s.sections.length : R.p.sec).map(x => x.body).join("\n\n");
-  const sys = `I'm reading ${s.series ? `part ${s.series.part} of ${s.series.title}` : `the story "${s.title}"`}${s.credit?.author ? ` by ${s.credit.author}` : ""}.
-Answer my questions about it in simple, friendly words, as short as the question allows. Explain old or unusual words,
-references and customs when they come up. Never reveal anything that happens after the part I have read so far
-(below), even if you know the book: no spoilers.
-
-WHAT I HAVE READ SO FAR
-${readSoFar}`;
-  const hist = (S.chats[R.key] || []).slice(-4);
-  const user = (quote ? `"${quote}"\n\n` : "") + q;
-  const tries = [];
-  if (groqKey) for (const m of ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"]) tries.push(["groq", m]);
-  if (key) for (const m of [S.settings.model, R.iss.model, "gemini-3-flash-preview", "gemini-flash-latest"].filter((m, i, a) => m && a.indexOf(m) === i)) tries.push(["gemini", m]);
-  let text = "", err = "";
-  for (const [prov, m] of tries) {
-    try {
-      const r = prov === "groq"
-        ? await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${groqKey}` },
-            body: JSON.stringify({ model: m, stream: true, temperature: 0.6, max_completion_tokens: 2048,
-              messages: [{ role: "system", content: sys }, ...hist.flatMap(c => [{ role: "user", content: (c.quote ? `"${c.quote}"\n\n` : "") + c.q }, { role: "assistant", content: c.a }]), { role: "user", content: user }] }) })
-        : await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-            body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.6, maxOutputTokens: 2048 },
-              contents: [...hist.flatMap(c => [{ role: "user", parts: [{ text: (c.quote ? `"${c.quote}"\n\n` : "") + c.q }] }, { role: "model", parts: [{ text: c.a }] }]), { role: "user", parts: [{ text: user }] }] }) });
-      if (!r.ok) { err = `${prov} ${r.status}`; continue; }
-      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
-      for (;;) {
-        const { value, done } = await rd.read(); if (done) break;
-        buf += dec.decode(value, { stream: true });
-        let i;
-        while ((i = buf.indexOf("\n")) >= 0) {
-          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-          if (!line.startsWith("data:") || line === "data: [DONE]") continue;
-          try {
-            const j = JSON.parse(line.slice(5));
-            text += prov === "groq" ? (j.choices?.[0]?.delta?.content || "") : (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("");
-          } catch {}
-          out.innerHTML = md(text);
-        }
-      }
-      if (text) { if (prov === "gemini" && S.settings.model !== m) { S.settings.model = m; save(); } break; }
-    } catch (e) { err = String(e); }
-  }
-  out.classList.remove("typing");
-  if (!text) { out.classList.add("err"); out.textContent = navigator.onLine ? `Couldn't get an answer (${err || "empty reply"}). Check your key in Settings.` : "You're offline."; return; }
-  (S.chats[R.key] ||= []).push({ sec, quote, q, a: text, at: Date.now() });
-  save();
+  const q = await readingQueue();
+  if (q.length < 2) return toast("Nothing else on the shelf yet");
+  const [a, b] = q, ka = pkey(a.date, a.s), kb = pkey(b.date, b.s);
+  (S.after ||= {})[ka] = kb;
+  delete S.after[kb];                                    // skipping back and forth just swaps the two again
+  (S.progress[ka] ||= { done: false }).t = 0;
+  (S.progress[kb] ||= { done: false }).t = Date.now();
+  S.taste[a.s.genre] = Math.max(-3, Math.round(((S.taste[a.s.genre] || 0) - 0.3) * 100) / 100);
+  stamp("after", "taste");
+  save(); sync.soon(300); renderHome();
 }
 
 // ───────── settings ─────────
 function renderSettings() {
   const st = S.settings;
-  const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="${st[k] === v ? "on" : ""}" data-set="${k}" data-val="${v}">${l}</button>`).join("")}</div>`;
   const sw = k => `<button class="switch ${st[k] ? "on" : ""}" data-toggle="${k}" aria-label="${k}"></button>`;
   const lean = g => { const t = S.taste[g] || 0; return t > 0.4 ? " · more" : t < -0.4 ? " · less" : ""; };
   app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/" aria-label="Back">${I.back}</a><div class="mid"></div></div></div>
@@ -475,52 +416,31 @@ function renderSettings() {
       Skipping a story lowers its genre a little; reading one to the end raises it.</p>
     <div class="chips">${GENRES.map(g => `<button class="tchip ${st.fav.includes(g) ? "on" : ""}" data-fav="${g}">${g}${lean(g)}</button>`).join("")}</div>
     <h3>Reading</h3>
-    <div class="row"><label>Theme<small>Auto turns dark from 7 pm to 7 am</small></label>${seg("theme", [["auto", "Auto"], ["light", "Light"], ["sepia", "Sepia"], ["dark", "Dark"]])}</div>
-    <div class="row"><label>Typeface</label>${seg("font", [["source", "Serif"], ["literata", "Literata"], ["atkinson", "Atkinson"]])}</div>
     <div class="row"><label>Text size<small>${st.fs}px</small></label><div class="seg"><button data-fs="-1">A−</button><button data-fs="1">A+</button></div></div>
-    <div class="row"><label>Reading ruler<small>A clear band at eye level; tap any line to move it</small></label>${sw("ruler")}</div>
-    <div class="row"><label>Word hints<small>Short meanings above harder words, like Kindle's Word Wise</small></label>${sw("hints")}</div>
-    <div class="row"><label>Fixation bold<small>Bolds the start of each word. The evidence for it is weak; keep it only if you like it.</small></label>${sw("bionic")}</div>
     <div class="row"><label>Keep the screen on while reading</label>${sw("awake")}</div>
-    <p class="preview">${md("The old captain gave a **wan** smile and pointed at the **quay**.", { gloss: st.hints ? [{ word: "wan", hint: "pale, tired" }, { word: "quay", hint: "boat dock" }] : null })}</p>
-    <h3>Questions</h3>
-    <div class="row" style="display:block"><label>Groq API key<small>Free from console.groq.com → API Keys. Stored only on this device.</small></label>
-      <input class="field" id="groq" type="password" autocomplete="off" placeholder="gsk_…" value="${esc(st.groq || "")}"></div>
-    <div class="row" style="display:block"><label>Gemini API key (optional backup)<small>Free from Google AI Studio.</small></label>
-      <input class="field" id="key" type="password" autocomplete="off" placeholder="AIza…" value="${esc(st.key)}"></div>
-    <h3>History</h3>
-    <p class="note">What you've read and liked stays on this device.</p>
-    <p style="margin-bottom:60px"><button class="btn" data-act="reset">Clear reading history</button> <button class="btn" data-act="reset-taste">Reset my likes</button></p>
+    <p class="preview">${md("The old captain gave a **wan** smile and pointed at the **quay**.", { gloss: [{ word: "wan", hint: "pale, tired" }, { word: "quay", hint: "boat dock" }] })}</p>
+    <h3>Phone and laptop</h3>
+    <p class="note">What you've read, where you are in a story and what you've skipped follow you on every device
+      automatically.</p>
+    <p style="margin-bottom:60px"><button class="btn" data-act="reset-taste">Reset my likes</button></p>
   </div>`;
-  $("#key").addEventListener("change", e => { st.key = e.target.value.trim(); save(); toast(st.key ? "Key saved" : "Key removed"); });
-  $("#groq").addEventListener("change", e => { st.groq = e.target.value.trim(); save(); toast(st.groq ? "Groq key saved" : "Groq key removed"); });
 }
 
 // ───────── one click handler ─────────
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-act],[data-askq],[data-set],[data-toggle],[data-fs],[data-fav]");
+  const t = e.target.closest("[data-go],[data-act],[data-toggle],[data-fs],[data-fav]");
   if (!t) return;
   const d = t.dataset, st = S.settings;
   if (d.go) { location.hash = d.go; return; }
-  if (d.askq) return ask(d.askq);
-  if (d.fav) { st.fav = st.fav.includes(d.fav) ? st.fav.filter(g => g !== d.fav) : [...st.fav, d.fav]; save(); return renderSettings(); }
-  if (d.set) { st[d.set] = d.val; save(); applySettings(); return renderSettings(); }
+  if (d.fav) { st.fav = st.fav.includes(d.fav) ? st.fav.filter(g => g !== d.fav) : [...st.fav, d.fav]; stamp("fav"); save(); sync.soon(); return renderSettings(); }
   if (d.toggle) { st[d.toggle] = !st[d.toggle]; save(); applySettings(); return renderSettings(); }
   if (d.fs) { st.fs = Math.min(26, Math.max(15, st.fs + +d.fs)); save(); applySettings(); return renderSettings(); }
   switch (d.act) {
-    case "continue": return cont();
-    case "finish": return finish();
+    case "done": return done();
     case "skip": return skip();
-    case "detach": attached = ""; $("#att").innerHTML = ""; return;
-    case "reset": if (confirm("Clear what you've read and your questions on this device?")) { S.progress = {}; S.chats = {}; save(); toast("Cleared"); renderSettings(); } return;
-    case "reset-taste": S.taste = {}; st.fav = []; save(); toast("Likes reset"); return renderSettings();
+    case "reset-taste": S.taste = {}; st.fav = []; stamp("taste", "fav"); save(); sync.soon(); toast("Likes reset"); return renderSettings();
   }
 });
-addEventListener("keydown", e => {   // laptop: Space or → continues
-  if (!R || /TEXTAREA|INPUT/.test(document.activeElement?.tagName)) return;
-  if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); if (R.p.sec < R.s.sections.length) cont(); else if (!R.p.done) finish(); }
-});
-
 applySettings();
 navigator.storage?.persist?.().catch(() => {});
-loadIndex().then(route);
+Promise.race([sync.pull().catch(() => {}), new Promise(r => setTimeout(r, 4000))]).finally(() => loadIndex().then(route));

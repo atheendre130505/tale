@@ -41,20 +41,28 @@
    ],
    "glossary": [
     {
+     "word": "lavender",
+     "hint": "fragrant purple plant"
+    },
+    {
+     "word": "existential",
+     "hint": "relating to existence"
+    },
+    {
      "word": "punctilious",
-     "hint": "very precise"
+     "hint": "very careful, precise"
+    },
+    {
+     "word": "soporific",
+     "hint": "tending to induce sleep"
     },
     {
      "word": "recalcitrant",
-     "hint": "stubborn"
+     "hint": "stubbornly disobedient"
     },
     {
      "word": "interstices",
-     "hint": "small gaps"
-    },
-    {
-     "word": "sumptuary",
-     "hint": "relating to luxury"
+     "hint": "intervening spaces"
     }
    ],
    "ask": [
@@ -86,7 +94,7 @@
    "words": 2750,
    "sections": [
     {
-     "body": "## Part II\n\nThe Mending Apparatus\n\nBy a vestibule, by a lift, by a tubular railway, by a platform, by a sliding door⁠—by reversing all the steps of her departure did Vashti arrive at her son’s room, which exactly resembled her own. She might well declare that the visit was superfluous. The buttons, the knobs, the reading-desk with the Book, the temperature, the atmosphere, the illumination⁠—all were exactly the same. And if Kuno himself, flesh of her flesh, stood close beside her at last, what profit was there in that? She was too well-bred to shake him by the hand.\n\nAverting her eyes, she spoke as follows:\n\n“Here I am. I have had the most terrible journey and greatly retarded the development of my soul. It is not worth it, Kuno, it is not worth it. My time is too precious. The sunlight almost touched me, and I have met with the rudest people. I can only stop a few minutes. Say what you want to say, and then I must return.”\n\n“I have been threatened with Homelessness,” said Kuno.\n\nShe looked at him now.\n\n“I have been threatened with Homelessness, and I could not tell you such a thing through the Machine.”\n\nHomelessness means death. The victim is exposed to the air, which kills him.\n\n“I have been outside since I spoke to you last. The tremendous thing has happened, and they have discovered me.”\n\n“But why shouldn’t you go outside!” she exclaimed. “It is perfectly legal, perfectly mechanical, to visit the surface of the earth. I have lately been to a lecture on the sea; there is no objection to that; one simply summons a respirator and gets an Egression-permit. It is not the kind of thing that spiritually-minded people do, and I begged you not to do it, but there is no legal objection to it.”"
+     "body": "## Part II · The Mending Apparatus\n\nBy a vestibule, by a lift, by a tubular railway, by a platform, by a sliding door⁠—by reversing all the steps of her departure did Vashti arrive at her son’s room, which exactly resembled her own. She might well declare that the visit was superfluous. The buttons, the knobs, the reading-desk with the Book, the temperature, the atmosphere, the illumination⁠—all were exactly the same. And if Kuno himself, flesh of her flesh, stood close beside her at last, what profit was there in that? She was too well-bred to shake him by the hand.\n\nAverting her eyes, she spoke as follows:\n\n“Here I am. I have had the most terrible journey and greatly retarded the development of my soul. It is not worth it, Kuno, it is not worth it. My time is too precious. The sunlight almost touched me, and I have met with the rudest people. I can only stop a few minutes. Say what you want to say, and then I must return.”\n\n“I have been threatened with Homelessness,” said Kuno.\n\nShe looked at him now.\n\n“I have been threatened with Homelessness, and I could not tell you such a thing through the Machine.”\n\nHomelessness means death. The victim is exposed to the air, which kills him.\n\n“I have been outside since I spoke to you last. The tremendous thing has happened, and they have discovered me.”\n\n“But why shouldn’t you go outside!” she exclaimed. “It is perfectly legal, perfectly mechanical, to visit the surface of the earth. I have lately been to a lecture on the sea; there is no objection to that; one simply summons a respirator and gets an Egression-permit. It is not the kind of thing that spiritually-minded people do, and I begged you not to do it, but there is no legal objection to it.”"
     },
     {
      "body": "“I did not get an Egression-permit.”\n\n“Then how did you get out?”\n\n“I found out a way of my own.”\n\nThe phrase conveyed no meaning to her, and he had to repeat it.\n\n“A way of your own?” she whispered. “But that would be wrong.”\n\n“Why?”\n\nThe question shocked her beyond measure.\n\n“You are beginning to worship the Machine,” he said coldly. “You think it irreligious of me to have found out a way of my own. It was just what the Committee thought, when they threatened me with Homelessness.”\n\nAt this she grew angry. “I worship nothing!” she cried. “I am most advanced. I don’t think you irreligious, for there is no such thing as religion left. All the fear and the superstition that existed once have been destroyed by the Machine. I only meant that to find out a way of your own was⁠—Besides, there is no new way out.”\n\n“So it is always supposed.”\n\n“Except through the vomitories, for which one must have an Egression-permit, it is impossible to get out. The Book says so.”\n\n“Well, the Book’s wrong, for I have been out on my feet.”\n\nFor Kuno was possessed of a certain physical strength.\n\nBy these days it was a demerit to be muscular. Each infant was examined at birth, and all who promised undue strength were destroyed. Humanitarians may protest, but it would have been no true kindness to let an athlete live; he would never have been happy in that state of life to which the Machine had called him; he would have yearned for trees to climb, rivers to bathe in, meadows and hills against which he might measure his body. Man must be adapted to his surroundings, must he not? In the dawn of the world our weakly must be exposed on Mount Taygetus, in its twilight our strong will suffer euthanasia, that the Machine may progress, that the Machine may progress, that the Machine may progress eternally."
@@ -112,20 +120,24 @@
    ],
    "glossary": [
     {
+     "word": "vestibule",
+     "hint": "small entrance hall"
+    },
+    {
      "word": "superfluous",
      "hint": "unnecessary"
     },
     {
      "word": "Homelessness",
-     "hint": "banishment to death"
+     "hint": "sentence of death"
+    },
+    {
+     "word": "respirator",
+     "hint": "breathing mask"
     },
     {
      "word": "Egression-permit",
      "hint": "exit pass"
-    },
-    {
-     "word": "irreligious",
-     "hint": "impious"
     },
     {
      "word": "vomitories",
@@ -133,7 +145,7 @@
     },
     {
      "word": "demerit",
-     "hint": "a fault"
+     "hint": "fault or drawback"
     },
     {
      "word": "euthanasia",
@@ -149,7 +161,7 @@
     },
     {
      "word": "tabloids",
-     "hint": "pills"
+     "hint": "compressed pills"
     },
     {
      "word": "atavism",
