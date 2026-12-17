@@ -37,7 +37,7 @@ if _env.exists():
 
 import llm  # noqa: E402
 from checks import measure, verdict  # noqa: E402
-from judge import judge, shortfalls  # noqa: E402
+from judge import average, judge, shortfalls  # noqa: E402
 from libraries import LANES, gutenberg_book  # noqa: E402
 from standard_ebooks import to_sections  # noqa: E402
 
@@ -168,6 +168,8 @@ def main():
                 titles.add(plain(title))
                 write(STORIES / f"{sid}.json", {"sections": to_sections(s["blocks"]), "glossary": v["hints"]})
                 card = {"id": sid, "title": title, "summary": v["summary"], "minutes": max(1, round(m["words"] / WPM)), "added": today}
+                if v["pass"]:
+                    card["score"] = average(v["scores"])          # the deck shows the highest rated first
                 if audit:                                         # shown once, marked as cut, so you can check the filter
                     card["cut"] = v["why"]
                     shelf["audited"], audit_due = today, False

@@ -26,7 +26,7 @@ It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add t
    never gets through, however admired the book is.
    After changing the bar, `python pipeline/build.py --recheck` reads again the cut books whose scores now pass.
 4. **Deck.** What passes gets a spoiler-free summary and word hints (small meanings above rare words) from the same
-   answer. Newest first, with long and short books taking turns.
+   answer. Highest rated first (by the average of the five scores).
 
 Once a week, one book the AI cut goes in the deck, marked as cut with the reason, so you can see whether the filter
 is too harsh. Every book looked at, its scores and the reason for any cut are in `library/seen.json`.

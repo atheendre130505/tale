@@ -144,10 +144,8 @@ const later = s => S.later?.[s.id];
 function fresh() {
   const all = SHELF.filter(s => !prog(s)?.done && !prog(s)?.t && !(later(s) && Date.now() - later(s) < MONTH));
   const left = all.filter(s => !later(s)), back = all.filter(later).sort((a, b) => later(a) - later(b));
-  const long = left.filter(s => s.minutes >= 60), short = left.filter(s => s.minutes < 60), out = [];
-  const [a, b] = S.lastLong ? [short, long] : [long, short];  // the other kind from the card just swiped
-  while (a.length || b.length) { if (a.length) out.push(a.shift()); if (b.length) out.push(b.shift()); }
-  return out.concat(back);
+  left.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));   // highest rated first
+  return left.concat(back);
 }
 const kept = () => SHELF.filter(s => !prog(s)?.done && prog(s)?.t).sort((a, b) => prog(b).t - prog(a).t);
 function renderDeck() {
@@ -177,7 +175,6 @@ function fling(card, right) {
   requestAnimationFrame(() => { tilt(card, (right ? 1 : -1) * innerWidth); card.style.opacity = 0; });
   setTimeout(() => {
     const s = SHELF.find(x => x.id === card.dataset.id);
-    S.lastLong = s.minutes >= 60;
     if (right) keep(s); else putOff(s);
     if (card.isConnected) renderDeck();
   }, 230);
