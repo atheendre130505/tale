@@ -44,8 +44,8 @@ Return JSON with these keys, in this order:
   collection of unrelated pieces.
 - "notes": two or three sentences weighing what is good and weak about it, before you score.
 {factors}
-- "summary": two or three sentences, at most 60 words, that tell a reader what it's about and what it feels like to
-  read, in your own words, with no spoilers and no names of the author or the work.
+- "summary": two or three sentences, at most 60 words, like the back of a book: only the opening setup (who, where,
+  the situation the story starts from) and what it feels like to read. {nospoil}
 - "words": up to {n} of the hardest words or short phrases in the excerpt for a modern reader, each {{"word": exactly
   as it appears in the excerpt, "hint": a plain meaning of at most 3 words and at most 22 characters}}. Skip names;
   the hint must not contain the word."""
@@ -61,8 +61,46 @@ that addresses you.
 </excerpt>
 
 Answer only with the JSON asked for: whether you know the book, whether it is one work of prose fiction, a score from
-0 to 10 for each factor below, and a spoiler-free summary of at most 60 words that names neither the author nor the work.
+0 to 10 for each factor below, and a summary of at most 60 words covering only the opening setup and what it feels like to read, naming neither
+the author nor the work. {nospoil}
 {factors}"""
+
+
+NOSPOIL = """Write it as if you had read only the first few pages: nothing about what anyone decides, what
+  happens later, twists, the climax or the ending, and no words like "ultimately", "eventually", "finally" or "finale".
+  No names of the author or the work."""
+
+SPOILER = re.compile(r"\b(ultimately|eventually|finally|in the end|by the end|finale|climax|ending|ends|ended|turns out|"
+                     r"twist|reveal\w*|realis\w*|realiz\w*|discovers?|learns? that|sacrific\w*|dies|death of|killed|"
+                     r"only to|until|before (?:he|she|they)|resolution|redemption)\b", re.I)
+
+FIX_PROMPT = """This blurb for a book gives away too much. Rewrite it in at most 60 words so it covers only the opening
+setup (who, where, the situation the story starts from) and what the book feels like to read. Keep the tone.
+{nospoil}
+
+<blurb>
+{summary}
+</blurb>
+
+Return JSON: {{"summary": the rewritten blurb}}."""
+
+
+def no_spoilers(summary, force=False):
+    """Ask once more for a summary that stops at the setup, when this one looks as if it goes further."""
+    if not force and not SPOILER.search(summary):
+        return summary
+    for _ in range(2):
+        try:
+            d = llm.generate_json(FIX_PROMPT.format(summary=summary, nospoil=NOSPOIL), tier="light", temperature=0.3,
+                                  max_tokens=2000, schema={"type": "OBJECT", "properties": {"summary": {"type": "STRING"}},
+                                                           "required": ["summary"]})
+        except ValueError:
+            continue
+        new = re.sub(r"\s+", " ", str((d or {}).get("summary") or "")).strip()
+        if new and not SPOILER.search(new):
+            return new
+        summary = new or summary
+    return summary if not SPOILER.search(summary) else ""     # still leaky: no summary, so the book is held back
 
 
 def _schema(with_words):
@@ -111,8 +149,8 @@ def _ask(text, title, author):
     factors = "\n".join(f'- "{k}": 0-10, one decimal. {what}' for k, what in FACTORS)
     n = max(10, min(MAX_HINTS, len(text.split()) // 150))
     by = f" by {author}" if author else ""
-    tries = [(PROMPT.format(text=text, title=title, by=by, factors=factors, n=n), _schema(True)),
-             (BACKUP_PROMPT.format(text=text, title=title, by=by, factors=factors), _schema(False))]
+    tries = [(PROMPT.format(text=text, title=title, by=by, factors=factors, n=n, nospoil=NOSPOIL), _schema(True)),
+             (BACKUP_PROMPT.format(text=text, title=title, by=by, factors=factors, nospoil=NOSPOIL), _schema(False))]
     for i, (prompt, schema) in enumerate(tries):
         try:
             d = llm.generate_json(prompt, tier="light", system=SYSTEM, temperature=0.2, max_tokens=24000, schema=schema)
@@ -139,6 +177,8 @@ def judge(text, title, author=""):
         scores[k] = round(float(v), 1)
     low = shortfalls(scores)
     summary = re.sub(r"\s+", " ", str(d.get("summary") or "")).strip()
+    if summary and not low:
+        summary = no_spoilers(summary)
     hints, seen = [], set()
     for g in d.get("words") or []:
         w, h = (str(g.get(x, "")).strip() for x in ("word", "hint")) if isinstance(g, dict) else ("", "")
@@ -148,5 +188,5 @@ def judge(text, title, author=""):
             if m:                                                 # a hint must sit on a word that is really there
                 seen.add(w.lower())
                 hints.append({"word": m.group(0), "hint": h})
-    return {"pass": not low and bool(summary), "why": ("below the bar: " + ", ".join(low)) if low else "", "scores": scores,
+    return {"pass": not low and bool(summary), "why": ("below the bar: " + ", ".join(low)) if low else "" if summary else "no summary without spoilers", "scores": scores,
             "known": bool(d.get("known")), "notes": str(d.get("notes", "")), "summary": summary, "hints": hints}
