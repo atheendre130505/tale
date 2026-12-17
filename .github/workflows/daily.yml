@@ -1,6 +1,6 @@
 name: daily-stories
 
-# Once a day: find books on Project Gutenberg, measure them, and let the AI review 10 (up to 20 until 2 pass). The backup run only
+# Once a day: find books on Project Gutenberg, measure them, and let the AI review 30 (up to 40 until 2 pass). The backup run only
 # finishes what is left of the day's reviews, so it never goes over.
 on:
   schedule:
