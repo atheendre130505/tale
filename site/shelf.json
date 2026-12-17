@@ -1,17 +1,47 @@
 {
  "stories": [
   {
+   "id": "81ccdf574008",
+   "title": "The debt",
+   "summary": "Following a family across decades from a declining coastal village to inland life, this poignant generational chronicle explores how parents and children endlessly repeat the same patterns of rebellion, sacrifice, and regret.",
+   "minutes": 91,
+   "added": "2026-12-17"
+  },
+  {
+   "id": "528a84334ff5",
+   "title": "En route",
+   "summary": "A woman reeling from her husband's infidelity takes a tense car ride to their summer home, where an unexpected meeting with an elderly couple helps her reframe her own pain. It feels atmospheric, melancholic, and ultimately quietly triumphant.",
+   "minutes": 20,
+   "added": "2026-12-17"
+  },
+  {
+   "id": "e6a2ef66a6d8",
+   "title": "Riding the whirlwind",
+   "summary": "A downtrodden husband gains a sudden surge of confidence and temporary professional success, allowing him to briefly command authority at work and reclaim his crowded home from intrusive in-laws. It feels tense, observant, and psychologically revealing.",
+   "minutes": 33,
+   "added": "2026-12-17"
+  },
+  {
+   "id": "7be1e53e9fe6",
+   "title": "It all begins again",
+   "summary": "An aging woman moves in with her anxious daughter's family, reflecting on her past and the recurring cycles of war and struggle. It is a reflective and melancholy experience that contrasts private family friction with global turmoil.",
+   "minutes": 30,
+   "added": "2026-12-17"
+  },
+  {
    "id": "9aa796aa6fb1",
    "title": "The big tick",
    "summary": "A rigid, orderly manager inherits a dead colleague's pocket watch, which begins ticking with a maddening, ominous weight. As the ticking dictates his every erratic move, he descends into a desperate, paranoid race against an inevitable doom.",
-   "minutes": 12
+   "minutes": 12,
+   "added": "2026-12-17"
   },
   {
    "id": "545e5dc35c0e",
    "title": "The radio man returns",
    "summary": "An interdimensional adventurer returns to Earth to help thwart an invisible bomber threatening the President, using futuristic science and quick wits to outmaneuver criminals and spies. It feels like a breathless, old-school pulp adventure brimming with enthusiastic implausibility.",
    "minutes": 29,
-   "cut": "below the bar: pleasure 6.2, different 4.5, emotion 3.0, craft 4.8"
+   "cut": "below the bar: pleasure 6.2, different 4.5, emotion 3.0, craft 4.8",
+   "added": "2026-12-17"
   }
  ],
  "audited": "2026-12-17"

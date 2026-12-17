@@ -1,5 +1,6 @@
 // Tale — fiction an AI filter has let through, one card at a time with a spoiler-free summary. Swipe right to keep a
-// story for reading, left to pass. It never says who wrote a story or where it came from, and nothing is ranked.
+// story for reading, left to put it off: it comes back at the end of the queue a month later, and a second swipe left
+// removes it for good. It never says who wrote a story or where it came from, and nothing is ranked.
 "use strict";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -135,15 +136,18 @@ async function route() {
 addEventListener("hashchange", route);
 
 // ───────── the deck: one story at a time ─────────
-let passing = null;                                        // a story just passed on, still undoable
 let drag = null;                                           // the swipe in progress
-// newest first, but long and short take turns, so it isn't three novels in a row
+// Newest first, with long and short taking turns so it isn't three novels in a row. A story swiped left is away for a
+// month, then joins the end of the queue.
+const MONTH = 30 * 864e5;
+const later = s => S.later?.[s.id];
 function fresh() {
-  const left = SHELF.filter(s => !prog(s)?.done && !prog(s)?.t && s.id !== passing?.id);
+  const all = SHELF.filter(s => !prog(s)?.done && !prog(s)?.t && !(later(s) && Date.now() - later(s) < MONTH));
+  const left = all.filter(s => !later(s)), back = all.filter(later).sort((a, b) => later(a) - later(b));
   const long = left.filter(s => s.minutes >= 60), short = left.filter(s => s.minutes < 60), out = [];
   const [a, b] = S.lastLong ? [short, long] : [long, short];  // the other kind from the card just swiped
   while (a.length || b.length) { if (a.length) out.push(a.shift()); if (b.length) out.push(b.shift()); }
-  return out;
+  return out.concat(back);
 }
 const kept = () => SHELF.filter(s => !prog(s)?.done && prog(s)?.t).sort((a, b) => prog(b).t - prog(a).t);
 function renderDeck() {
@@ -151,11 +155,12 @@ function renderDeck() {
   app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div><div class="mid"></div>
       ${n ? `<a class="linkbtn" href="#/list">To read · ${n}</a>` : ""}<a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>
     <main class="deck">${s ? `<article class="swipe" data-id="${esc(s.id)}">
-        <span class="mark no">Pass</span><span class="mark yes">Read</span>
+        <span class="mark no">${later(s) ? "Remove" : "Later"}</span><span class="mark yes">Read</span>
+        ${later(s) ? `<div class="cutnote">Back after a month. Swipe left again to remove it for good.</div>` : ""}
         ${s.cut ? `<div class="cutnote">Cut by the filter (${esc(s.cut)}). Shown so you can check it.</div>` : ""}
         <h1>${esc(s.title)}</h1><p>${esc(s.summary)}</p><div class="by">${meta(s)}</div></article>
-      <div class="hint">Swipe left to pass, right to read</div>`
-    : `<div class="empty">That's every story for now. New ones arrive each day.</div>`}</main>`;
+      <div class="hint">Swipe right to read, left for later</div>`
+    : `<div class="empty">That's every story for now. More arrive each morning.</div>`}</main>`;
 }
 const FAR = () => Math.min(120, innerWidth * 0.25);       // how far counts as a swipe
 function tilt(card, x) {
@@ -173,7 +178,7 @@ function fling(card, right) {
   setTimeout(() => {
     const s = SHELF.find(x => x.id === card.dataset.id);
     S.lastLong = s.minutes >= 60;
-    if (right) { settlePass(); keep(s); } else pass(s);
+    if (right) keep(s); else putOff(s);
     if (card.isConnected) renderDeck();
   }, 230);
 }
@@ -200,20 +205,17 @@ document.addEventListener("keydown", e => {                // a laptop's arrow k
   if (card && !drag && !e.repeat && (e.key === "ArrowLeft" || e.key === "ArrowRight")) fling(card, e.key === "ArrowRight");
 });
 
-const keep = s => { (S.progress[pkey(s)] ||= { done: false }).t = Date.now(); save(); sync.soon(); };
+const keep = s => { (S.progress[pkey(s)] ||= { done: false }).t = Date.now(); if (S.later) delete S.later[s.id]; save(); sync.soon(); };
+// Swiped left: away for a month (kept on this device). Swiped left again when it comes back: removed for good.
+function putOff(s) {
+  if (later(s)) { delete S.later[s.id]; return markDone(s); }
+  (S.later ||= {})[s.id] = Date.now(); save();
+}
 function markDone(s) {
   const p = (S.progress[pkey(s)] ||= {});
   p.done = true; p.at = p.t = Date.now();
   save(); sync.soon(300);
 }
-// Passing hides a story for good on every device, so it can be undone for a few seconds first.
-function settlePass() { if (!passing) return; clearTimeout(passing.timer); markDone(passing); passing = null; $("#undo")?.remove(); }
-function pass(s) {
-  settlePass();
-  passing = { id: s.id, timer: setTimeout(settlePass, 6000) };
-  document.body.insertAdjacentHTML("beforeend", `<div id="undo" role="status"><span>Passed</span><button data-act="undo">Undo</button></div>`);
-}
-function undo() { if (!passing) return; clearTimeout(passing.timer); passing = null; $("#undo")?.remove(); route(); }
 
 // ───────── the stories you swiped right ─────────
 function renderList() {
@@ -310,7 +312,7 @@ function setPlace() {
   if (old && old.k === pl.k && Math.abs(old.f - pl.f) < 0.02) return;
   R.p.place = pl; R.p.t = Date.now(); save(); sync.soon();
 }
-function leaving() { settlePass(); setPlace(); sync.push(true); }
+function leaving() { setPlace(); sync.push(true); }
 addEventListener("pagehide", leaving);
 function restorePlace() {
   const pl = R.p.place;
@@ -350,7 +352,6 @@ document.addEventListener("click", e => {
   if (d.fs) { st.fs = Math.min(26, Math.max(15, st.fs + +d.fs)); save(); applySettings(); return renderSettings(); }
   switch (d.act) {
     case "done": markDone(R.s); location.hash = kept().length ? "#/list" : "#/"; return;
-    case "undo": return undo();
   }
 });
 applySettings();

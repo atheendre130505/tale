@@ -105,6 +105,12 @@ def gutenberg(fresh, skip):
                "source": "Project Gutenberg", "url": f"https://www.gutenberg.org/ebooks/{r['Text#']}", "blocks": blocks}
 
 
+def gutenberg_book(key):
+    """One Gutenberg book again, by its key ('gutenberg/123'), for a re-check."""
+    n = key.split("/")[1]
+    return {"key": key, "blocks": blocks_from(_get(PG_MIRROR.format(n=n)).content)}
+
+
 def _se_story(path, author, title, sec):
     blocks = []
     for heading, paras in sec["chapters"]:

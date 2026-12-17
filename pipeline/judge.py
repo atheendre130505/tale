@@ -1,6 +1,6 @@
 """The AI filter: reads the whole story, blind, and passes or cuts it. It doesn't rank and it doesn't recommend.
 
-Each factor is scored 0-10 against a strict bar; failing one cuts the story (one near miss is allowed when the rest
+Each factor is scored 0-10 against a bar; failing one cuts the story (one near miss is allowed when the rest
 are strong). The model sees only the text: no
 title, author, library or reputation. A story that passes also gets a summary and word hints from the same reading.
 """
@@ -8,8 +8,8 @@ import re
 
 import llm
 
-# Your four factors (chosen 17 Dec 2026): key, what it means. Strict: each must reach BAR, except that one may be up
-# to NEAR_MISS short when the average of all four is at least STRONG.
+# Your four factors (chosen 17 Dec 2026): key, what it means. Each must reach BAR, except that one may be up to
+# NEAR_MISS short when the average of all four is at least STRONG.
 FACTORS = [
     ("pleasure", "Pleasure to read: easy and flowing, with momentum, charm, wit or atmosphere; you want to keep going and "
                  "never have to push through. Dense, archaic, rambling or confusing prose scores low, however admired."),
@@ -18,7 +18,7 @@ FACTORS = [
     ("emotion", "Emotional depth: it makes you feel something real and honestly earned, not by sentimentality or shock."),
     ("craft", "Craft: the quality of the writing: prose, characters who feel alive, structure, an ending that lands."),
 ]
-BAR, NEAR_MISS, STRONG = 7.5, 1.0, 8.0
+BAR, NEAR_MISS, STRONG = 6.5, 1.0, 7.0                     # lowered from 7.5 / 8.0 on 17 Dec 2026
 MAX_HINTS = 40
 
 SYSTEM = """You are a discerning reader with refined taste, filtering fiction for one person who reads for pleasure and
@@ -68,6 +68,14 @@ def _schema(with_words):
     return {"type": "OBJECT", "properties": props, "required": list(props), "propertyOrdering": list(props)}
 
 
+def shortfalls(scores):
+    """The factors under the bar, or [] if it passes (one near miss is carried by strong others)."""
+    low = [f"{k} {scores[k]}" for k, _ in FACTORS if scores[k] < BAR]
+    if len(low) == 1 and min(scores.values()) >= BAR - NEAR_MISS and sum(scores.values()) / len(scores) >= STRONG:
+        return []
+    return low
+
+
 class Unusable(ValueError):
     """The model answered, but not with a usable verdict."""
 
@@ -100,10 +108,7 @@ def judge(text):
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 10:
             raise Unusable(f"no score for {k}")                # never guess a missing score
         scores[k] = round(float(v), 1)
-    low = [f"{k} {scores[k]}" for k, _ in FACTORS if scores[k] < BAR]
-    average = sum(scores.values()) / len(scores)
-    if len(low) == 1 and min(scores.values()) >= BAR - NEAR_MISS and average >= STRONG:
-        low = []                                                  # one near miss, carried by the others
+    low = shortfalls(scores)
     summary = re.sub(r"\s+", " ", str(d.get("summary") or "")).strip()
     hints, seen = [], set()
     for g in d.get("words") or []:

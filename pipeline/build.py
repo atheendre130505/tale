@@ -3,11 +3,13 @@ the deck with a summary. Nothing is ranked or recommended: the filter only cuts.
 
   1. find      one story from each library in turn, newest first (libraries.py)
   2. measure   length, reading ease, rare words: plain counting, no AI (checks.py)
-  3. judge     the AI reads the whole text, blind, and passes or cuts it on your four factors (judge.py),
-               at most 10 books a day
-  4. deck      what passes goes in, with its summary and word hints; long and short take turns in the app
+  3. judge     the AI reads the whole text, blind, and passes or cuts it on your four factors (judge.py):
+               10 books a day, or up to 20 when fewer than 2 have passed
+  4. shelf     what passes goes in, with its summary and word hints
 
-Run:   python pipeline/build.py              judge what's left of today's 10
+Run:   python pipeline/build.py              judge what's left of today's reviews
+       python pipeline/build.py --recheck    after the bar changes: read again the books the AI cut whose scores
+                                             now pass, to write their summaries and hints
        python pipeline/build.py --dry 40     steps 1-2 only, for 40 stories: no key needed, nothing saved
 Keys:  GEMINI_API_KEY (and/or GROQ_API_KEY), in the environment or in .env
 
@@ -34,8 +36,8 @@ if _env.exists():
 
 import llm  # noqa: E402
 from checks import measure, verdict  # noqa: E402
-from judge import judge  # noqa: E402
-from libraries import LANES  # noqa: E402
+from judge import judge, shortfalls  # noqa: E402
+from libraries import LANES, gutenberg_book  # noqa: E402
 from standard_ebooks import to_sections  # noqa: E402
 
 SEEN = ROOT / "library" / "seen.json"
@@ -43,7 +45,8 @@ SHELF = ROOT / "site" / "shelf.json"
 STORIES = ROOT / "site" / "stories"
 WPM = 240                               # silent reading speed for fiction
 AUDIT_DAYS = 7                          # once a week, one story the AI cut goes in the deck, marked, so you can check it
-PER_DAY = 10                            # books the AI reviews in a day, at most, across all runs
+PER_DAY = 10                            # books the AI reviews in a day, across all runs
+MIN_PASS, CEILING = 2, 20               # ...but it keeps going, up to CEILING, until MIN_PASS books have passed
 LOOK_LIMIT = 400                        # stories measured in one run at most (each is a download)
 
 
@@ -99,6 +102,7 @@ def collect(seen):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry", type=int, metavar="N", help="find and measure N stories, no AI, nothing saved")
+    ap.add_argument("--recheck", action="store_true", help="read again cut books whose scores pass the current bar")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     seen = load(SEEN, {"turn": 0, "stories": {}})
@@ -110,17 +114,28 @@ def main():
     today = dt.date.today().isoformat()
     audit_due = shelf.get("audited", "") <= (dt.date.today() - dt.timedelta(days=AUDIT_DAYS)).isoformat()
     looked = judged = passed = misses = 0
-    left = PER_DAY - sum(1 for r in seen["stories"].values() if r.get("date") == today and r.get("cut") in ("", "judge"))
-    if not a.dry and left <= 0:
-        print(f"today's {PER_DAY} reviews are done")
+    todays = [r for r in seen["stories"].values() if r.get("date") == today and r.get("cut") in ("", "judge")]
+    reviewed, passed_today = len(todays), sum(1 for r in todays if r["cut"] == "")
+
+    def more():
+        return reviewed + judged < PER_DAY or (passed_today + passed < MIN_PASS and reviewed + judged < CEILING)
+    if not a.dry and not a.recheck and not more():
+        print(f"today's reviews are done ({reviewed} reviewed, {passed_today} passed)")
         return
-    for s in collect(seen):
+    if a.recheck:                                                # books whose stored scores now clear the bar
+        again = [(sid, r) for sid, r in seen["stories"].items() if r.get("cut") == "judge" and r.get("scores")
+                 and not shortfalls(r["scores"]) and r["key"].startswith("gutenberg/")]
+        print(f"{len(again)} cut books now clear the bar on their old scores; reading them again")
+        stories = ({**r, **gutenberg_book(r["key"])} for _, r in again)
+    else:
+        stories = collect(seen)
+    for s in stories:
         sid, title = story_id(s["key"]), tidy_title(s["title"])
         text = "\n\n".join(b.lstrip("> ") for b in s["blocks"] if not b.startswith("## ")).replace("*", "")
         m = measure(text)
         rec = {"key": s["key"], "title": title, "author": s["author"], "source": s["source"], "url": s["url"], "date": today, **m}
         looked += 1
-        why = "the same title came from another library" if plain(title) in titles else verdict(m)
+        why = "the same title came from another library" if plain(title) in titles and not a.recheck else verdict(m)
         if a.dry:
             print(f"  {'cut: ' + why if why else 'to the judge'}  | {m['words']:6} words, ease {m['ease']:5.1f}, "
                   f"rare {m['rare']:.1%} | {s['source']}: {title}")
@@ -145,21 +160,22 @@ def main():
             misses = 0
             judged += 1
             seen["stories"][sid] = {**rec, "cut": "" if v["pass"] else "judge", "why": v["why"], "scores": v.get("scores"),
-                                    "notes": v["notes"]}
+                                    "notes": v["notes"], "summary": v.get("summary", "")}
             print(f"  {'PASS' if v['pass'] else 'cut '}  {v['why']:40.40} | {s['source']}: {title}", flush=True)
             audit = not v["pass"] and audit_due and v.get("summary")
             if v["pass"] or audit:
                 titles.add(plain(title))
                 write(STORIES / f"{sid}.json", {"sections": to_sections(s["blocks"]), "glossary": v["hints"]})
-                card = {"id": sid, "title": title, "summary": v["summary"], "minutes": max(1, round(m["words"] / WPM))}
+                card = {"id": sid, "title": title, "summary": v["summary"], "minutes": max(1, round(m["words"] / WPM)), "added": today}
                 if audit:                                         # shown once, marked as cut, so you can check the filter
                     card["cut"] = v["why"]
                     shelf["audited"], audit_due = today, False
+                shelf["stories"] = [c for c in shelf["stories"] if c["id"] != sid]
                 shelf["stories"].insert(0, card)
                 passed += bool(v["pass"])
             write(SHELF, shelf)
         write(SEEN, seen)                                         # saved as we go: a stopped run loses nothing
-        if judged >= left or looked >= LOOK_LIMIT:
+        if not a.recheck and (not more() or looked >= LOOK_LIMIT):
             break
     write(SEEN, seen)
     print(f"looked at {looked}, judged {judged}, {passed} passed; {len(shelf['stories'])} in the deck")

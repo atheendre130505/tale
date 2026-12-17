@@ -71,15 +71,16 @@
    "words": 7120,
    "ease": 82.9,
    "rare": 0.0115,
-   "cut": "judge",
-   "why": "below the bar: different 7.0",
+   "cut": "",
+   "why": "",
    "scores": {
-    "pleasure": 7.5,
-    "different": 7.0,
+    "pleasure": 6.8,
+    "different": 7.5,
     "emotion": 8.0,
-    "craft": 8.5
+    "craft": 7.8
    },
-   "notes": "Helen Hull captures the weight of family history and the approach of death with a piercingly observant eye, though the transitions into memory can occasionally feel cluttered. Its strength lies in the finely drawn portrait of an aging woman maintaining her sharp, sardonic clarity amid a panicking household."
+   "notes": "This story offers a poignant look at an aging matriarch reconciling her long life with her troubled descendants against the backdrop of changing eras. While the middle section occasionally meanders through domestic friction, the prose maintains a sharp, evocative observational power. The ending elegantly captures the weight of generational continuity and loss.",
+   "summary": "An aging woman moves in with her anxious daughter's family, reflecting on her past and the recurring cycles of war and struggle. It is a reflective and melancholy experience that contrasts private family friction with global turmoil."
   },
   "e6a2ef66a6d8": {
    "key": "gutenberg/79930",
@@ -91,15 +92,16 @@
    "words": 7936,
    "ease": 78.6,
    "rare": 0.0165,
-   "cut": "judge",
-   "why": "below the bar: pleasure 6.8, emotion 7.2, craft 7.4",
+   "cut": "",
+   "why": "",
    "scores": {
-    "pleasure": 6.8,
+    "pleasure": 7.0,
     "different": 7.5,
-    "emotion": 7.2,
-    "craft": 7.4
+    "emotion": 7.5,
+    "craft": 7.5
    },
-   "notes": "Helen R. Hull's story captures the psychology of domestic defeat and sudden, fragile self-assertion with keen observation. Its weaknesses lie in a slightly dated melodramatic rhythm and heavy-handed metaphors, yet the portrait of Walter's internal shifting between timidity and triumph remains compelling."
+   "notes": "Helen R. Hull's story offers a sharp, sympathetic portrait of a henpecked man whose fleeting taste of success temporarily transforms his domestic reality. While the prose is occasionally dated and melodramatic in its interior monologues, it succeeds in capturing the fragile mechanics of male confidence and marital power dynamics.",
+   "summary": "A downtrodden husband gains a sudden surge of confidence and temporary professional success, allowing him to briefly command authority at work and reclaim his crowded home from intrusive in-laws. It feels tense, observant, and psychologically revealing."
   },
   "528a84334ff5": {
    "key": "gutenberg/79928",
@@ -111,15 +113,16 @@
    "words": 4714,
    "ease": 80.7,
    "rare": 0.0171,
-   "cut": "judge",
-   "why": "below the bar: different 6.8, emotion 7.2, craft 7.4",
+   "cut": "",
+   "why": "",
    "scores": {
-    "pleasure": 7.5,
-    "different": 6.8,
-    "emotion": 7.2,
-    "craft": 7.4
+    "pleasure": 6.8,
+    "different": 6.5,
+    "emotion": 7.4,
+    "craft": 7.1
    },
-   "notes": "The story evokes a powerful atmospheric sense of coastal New England and marital strain, though the psychological transitions occasionally tilt into heavy-handed thematic messaging. Helen R. Hull captures the weight of memory and the quiet resilience of endurance with grace, even if the parallel between the old couple and the protagonists feels somewhat neat."
+   "notes": "Helen R. Hull crafts a delicate psychological portrait of marital betrayal and eventual grace, anchored by a poignant encounter with an older generation. While the prose occasionally dips into slightly melodramatic phrasing, its emotional trajectory is resonant and perceptively observed.",
+   "summary": "A woman reeling from her husband's infidelity takes a tense car ride to their summer home, where an unexpected meeting with an elderly couple helps her reframe her own pain. It feels atmospheric, melancholic, and ultimately quietly triumphant."
   },
   "4a9e4003c988": {
    "key": "gutenberg/79926",
@@ -164,15 +167,16 @@
    "words": 21787,
    "ease": 78.7,
    "rare": 0.0116,
-   "cut": "judge",
-   "why": "below the bar: pleasure 6.8",
+   "cut": "",
+   "why": "",
    "scores": {
     "pleasure": 6.8,
-    "different": 7.5,
-    "emotion": 8.5,
-    "craft": 8.0
+    "different": 7.2,
+    "emotion": 8.0,
+    "craft": 7.5
    },
-   "notes": "The prose is occasionally heavy and over-explicating, dragging in its middle sections under the weight of domestic repetition. Yet its uncompromising tracking of generational guilt and the bittersweet inevitability of aging redeems the narrative, culminating in a resonant and earned emotional gravity."
+   "notes": "The story offers a sweeping, poignant multi-generational study of familial expectations, regret, and the inescapable repetition of history. While some sections feel slightly over-extended and episodic, the emotional resonance of the cyclical conflicts between mothers and children is profound and beautifully observed.",
+   "summary": "Following a family across decades from a declining coastal village to inland life, this poignant generational chronicle explores how parents and children endlessly repeat the same patterns of rebellion, sacrifice, and regret."
   },
   "33502ab22456": {
    "key": "gutenberg/79922",
@@ -205,14 +209,15 @@
    "ease": 69.0,
    "rare": 0.0102,
    "cut": "judge",
-   "why": "below the bar: different 7.0, emotion 6.5, craft 6.8",
+   "why": "below the bar: pleasure 6.0, emotion 4.5, craft 5.0",
    "scores": {
-    "pleasure": 7.5,
+    "pleasure": 6.0,
     "different": 7.0,
-    "emotion": 6.5,
-    "craft": 6.8
+    "emotion": 4.5,
+    "craft": 5.0
    },
-   "notes": "This story offers a brisk, engaging spin on mid-century pulp science fiction tropes, blending rebellion, psychological manipulation, and a planetary-scale sociological experiment. While the prose relies on familiar genre conventions and somewhat heavy-handed exposition, the narrative momentum carries the reader smoothly through its twists."
+   "notes": "The story possesses an intriguing premise of manufactured disillusionment, but relies heavily on stilted dialogue and heavy-handed exposition. While the world-building has a classic pulp-magazine charm, the narrative machinery feels mechanical and emotionally distant.",
+   "summary": "A rebellious idealist plans an illegal escape from a totalitarian earth, only to stumble into a dizzying web of political manipulation and a surprising revelation about human nature."
   }
  }
 }

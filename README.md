@@ -2,7 +2,7 @@
 
 Fiction to read for pleasure. An AI filter reads public-domain books up to 300 pages and cuts anything that wouldn't
 be a pleasure; what's left comes one card at a time with a spoiler-free summary. Swipe right to keep it for reading,
-left to pass. Nothing is ranked or recommended, and it never says who wrote a book or where it came from.
+left for later. Nothing is ranked or recommended, and it never says who wrote a book or where it came from.
 
 It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add to Home screen**.
 
@@ -13,14 +13,15 @@ It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add t
 2. **Measure, for free (no AI).** Cut if it's over 300 pages (90,000 words), harder than reading ease 55, or has more
    than 2.2 rare words in every 100. For scale: *The Great Gatsby*, *Alice* and *Dubliners* have under 2;
    *The Scarlet Letter* 2.5 and *Moby-Dick* 3.5.
-3. **Judge (AI, at most 10 books a day).** Gemini reads the whole text, blind (no title, author or reputation), and
+3. **Judge (AI, 10 books a day, or up to 20 until at least 2 have passed).** Gemini reads the whole text, blind (no title, author or reputation), and
    scores your four factors from 0 to 10:
    - **Pleasure to read**: easy and flowing, you want to keep going
    - **Different storytelling**: unlike other stories in idea or telling
    - **Emotional depth**: something real, honestly earned
    - **Craft**: prose, living characters, structure, an ending that lands
 
-   Strict: each must reach **7.5**. One factor may be up to a point short if the average of all four is at least 8.
+   Each must reach **6.5**. One factor may be up to a point short if the average of all four is at least 7.
+   After changing the bar, `python pipeline/build.py --recheck` reads again the cut books whose scores now pass.
 4. **Deck.** What passes gets a spoiler-free summary and word hints (small meanings above rare words) from the same
    reading. Newest first, with long and short books taking turns.
 
@@ -29,7 +30,8 @@ is too harsh. Every book looked at, its scores and the reason for any cut are in
 
 ## Using it
 - **Swipe right** (or →): keep it. It goes to **To read** at the top.
-- **Swipe left** (or ←): pass. There's a few seconds to undo.
+- **Swipe left** (or ←): later. It comes back at the end of the queue a month later; swipe it left again and it's
+  removed for good. (This is remembered on each device separately.)
 - **To read**: open a book, read it in Tale, and tap **Finished** at the end.
 
 ## Setup
@@ -38,7 +40,7 @@ is too harsh. Every book looked at, its scores and the reason for any cut are in
 - **Local run:** `pip install -r requirements.txt`, then `python pipeline/build.py`. `--dry 40` finds and measures 40
   books without the AI or saving anything.
 - **Preview:** `python -m http.server 8790 --directory site`, then open http://127.0.0.1:8790.
-- **Daily:** GitHub runs it at 06:00 IST, with a backup at 12:00 that only finishes the day's 10.
+- **Daily:** GitHub runs it at 06:00 IST, with a backup at 12:00 that only finishes the day's reviews.
 - **Tuning:** the factors and the bar are at the top of `pipeline/judge.py`; length, ease and rare words in
   `pipeline/checks.py`.
 
