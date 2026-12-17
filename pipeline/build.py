@@ -3,8 +3,9 @@ the deck with a summary. Nothing is ranked or recommended: the filter only cuts.
 
   1. find      one story from each library in turn, newest first (libraries.py)
   2. measure   length, reading ease, rare words: plain counting, no AI (checks.py)
-  3. judge     the AI reads the whole text, blind, and passes or cuts it on your four factors (judge.py):
-               10 books a day, or up to 20 when fewer than 2 have passed
+  3. judge     the AI gets the title, author and an excerpt, judges from what it knows of the book (or the
+               excerpt), and passes it when its five scores average 7 (judge.py):
+               30 books a day, or up to 40 when fewer than 2 have passed
   4. shelf     what passes goes in, with its summary and word hints
 
 Run:   python pipeline/build.py              judge what's left of today's reviews
@@ -45,8 +46,8 @@ SHELF = ROOT / "site" / "shelf.json"
 STORIES = ROOT / "site" / "stories"
 WPM = 240                               # silent reading speed for fiction
 AUDIT_DAYS = 7                          # once a week, one story the AI cut goes in the deck, marked, so you can check it
-PER_DAY = 10                            # books the AI reviews in a day, across all runs
-MIN_PASS, CEILING = 2, 20               # ...but it keeps going, up to CEILING, until MIN_PASS books have passed
+PER_DAY = 30                            # books the AI reviews in a day, across all runs (was 10)
+MIN_PASS, CEILING = 2, 40               # ...but it keeps going, up to CEILING, until MIN_PASS books have passed
 LOOK_LIMIT = 400                        # stories measured in one run at most (each is a download)
 
 
@@ -146,7 +147,7 @@ def main():
             seen["stories"][sid] = {**rec, "cut": "checks", "why": why}
         else:
             try:
-                v = judge(text)
+                v = judge(text, title, s["author"])
             except (RuntimeError, ValueError) as e:
                 if all(x in llm._dead for x in llm.pool()["light"]):
                     print("stopping: the key has no quota left today, or was rejected", llm.problems)
@@ -160,7 +161,7 @@ def main():
             misses = 0
             judged += 1
             seen["stories"][sid] = {**rec, "cut": "" if v["pass"] else "judge", "why": v["why"], "scores": v.get("scores"),
-                                    "notes": v["notes"], "summary": v.get("summary", "")}
+                                    "known": v.get("known"), "notes": v["notes"], "summary": v.get("summary", "")}
             print(f"  {'PASS' if v['pass'] else 'cut '}  {v['why']:40.40} | {s['source']}: {title}", flush=True)
             audit = not v["pass"] and audit_due and v.get("summary")
             if v["pass"] or audit:

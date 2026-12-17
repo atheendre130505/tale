@@ -13,17 +13,20 @@ It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add t
 2. **Measure, for free (no AI).** Cut if it's over 300 pages (90,000 words), harder than reading ease 55, or has more
    than 2.2 rare words in every 100. For scale: *The Great Gatsby*, *Alice* and *Dubliners* have under 2;
    *The Scarlet Letter* 2.5 and *Moby-Dick* 3.5.
-3. **Judge (AI, 10 books a day, or up to 20 until at least 2 have passed).** Gemini reads the whole text, blind (no title, author or reputation), and
-   scores your four factors from 0 to 10:
-   - **Pleasure to read**: easy and flowing, you want to keep going
-   - **Different storytelling**: unlike other stories in idea or telling
+3. **Judge (AI, 30 books a day, or up to 40 until at least 2 have passed).** Gemini gets the title, the author and
+   an excerpt (the opening 6,000 words and 2,000 from the middle), not the whole book. If it knows the book it judges
+   all of it from what it knows; if not, it judges the excerpt. It scores five factors from 0 to 10:
    - **Emotional depth**: something real, honestly earned
+   - **Storytelling**: distinctive and gripping in idea, structure and voice
+   - **Philosophical depth**: leaves you thinking, through the story rather than lectures
+   - **Pleasure to read**: light, clear, flowing prose
    - **Craft**: prose, living characters, structure, an ending that lands
 
-   Each must reach **6.5**. One factor may be up to a point short if the average of all four is at least 7.
+   A book passes when the five **average at least 7** and **pleasure is at least 7 on its own**, so dense prose
+   never gets through, however admired the book is.
    After changing the bar, `python pipeline/build.py --recheck` reads again the cut books whose scores now pass.
 4. **Deck.** What passes gets a spoiler-free summary and word hints (small meanings above rare words) from the same
-   reading. Newest first, with long and short books taking turns.
+   answer. Newest first, with long and short books taking turns.
 
 Once a week, one book the AI cut goes in the deck, marked as cut with the reason, so you can see whether the filter
 is too harsh. Every book looked at, its scores and the reason for any cut are in `library/seen.json`.
