@@ -1,0 +1,218 @@
+{
+ "turn": 11,
+ "stories": {
+  "545e5dc35c0e": {
+   "key": "gutenberg/79934",
+   "title": "The radio man returns",
+   "author": "Ralph Milne Farley",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/79934",
+   "date": "2026-12-17",
+   "words": 6844,
+   "ease": 74.6,
+   "rare": 0.0093,
+   "cut": "judge",
+   "why": "below the bar: pleasure 6.2, different 4.5, emotion 3.0, craft 4.8",
+   "scores": {
+    "pleasure": 6.2,
+    "different": 4.5,
+    "emotion": 3.0,
+    "craft": 4.8
+   },
+   "notes": "This pulp science fiction yarn moves at a brisk pace with entertaining gadgets and light-hearted adventure, though the prose and characterizations remain strictly formulaic and cardboard. The plot leans heavily on cliché spy-thriller tropes of the era, making it a mildly charming historical curiosity rather than a work of lasting literary merit."
+  },
+  "9aa796aa6fb1": {
+   "key": "gutenberg/79933",
+   "title": "The big tick",
+   "author": "Ross Rocklynne",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/79933",
+   "date": "2026-12-17",
+   "words": 2771,
+   "ease": 78.4,
+   "rare": 0.0133,
+   "cut": "",
+   "why": "",
+   "scores": {
+    "pleasure": 8.0,
+    "different": 7.5,
+    "emotion": 7.5,
+    "craft": 8.0
+   },
+   "notes": "The story effectively builds a creeping psychological dread around a mundane corporate setting, using a ticking watch as a brilliant anchor for paranoia. While the deterministic ending borders on the predictable, the descent into madness is handled with sharp, atmospheric pacing."
+  },
+  "e2395392d48e": {
+   "key": "gutenberg/79932",
+   "title": "Prince of peril",
+   "author": "Otis Adelbert Kline",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/79932",
+   "date": "2026-12-17",
+   "words": 54735,
+   "ease": 69.1,
+   "rare": 0.0191,
+   "cut": "judge",
+   "why": "below the bar: pleasure 6.5, different 4.0, emotion 3.0, craft 3.5",
+   "scores": {
+    "pleasure": 6.5,
+    "different": 4.0,
+    "emotion": 3.0,
+    "craft": 3.5
+   },
+   "notes": "The text offers a breathless, pulpy planetary romance filled with swashbuckling action, strange beasts, and improbable escapes, echoing the style of classic adventure fiction. However, the prose is frequently pedestrian, reliant on clichés, and bogged down by mechanical plotting and wooden dialogue that strips away any real suspense or depth. Despite its pacing and relentless momentum, the writing lacks stylistic refinement and psychological resonance."
+  },
+  "7be1e53e9fe6": {
+   "key": "gutenberg/79931",
+   "title": "It all begins again",
+   "author": "Helen R. Hull",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/79931",
+   "date": "2026-12-17",
+   "words": 7120,
+   "ease": 82.9,
+   "rare": 0.0115,
+   "cut": "judge",
+   "why": "below the bar: different 7.0",
+   "scores": {
+    "pleasure": 7.5,
+    "different": 7.0,
+    "emotion": 8.0,
+    "craft": 8.5
+   },
+   "notes": "Helen Hull captures the weight of family history and the approach of death with a piercingly observant eye, though the transitions into memory can occasionally feel cluttered. Its strength lies in the finely drawn portrait of an aging woman maintaining her sharp, sardonic clarity amid a panicking household."
+  },
+  "e6a2ef66a6d8": {
+   "key": "gutenberg/79930",
+   "title": "Riding the whirlwind",
+   "author": "Helen R. Hull",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/79930",
+   "date": "2026-12-17",
+   "words": 7936,
+   "ease": 78.6,
+   "rare": 0.0165,
+   "cut": "judge",
+   "why": "below the bar: pleasure 6.8, emotion 7.2, craft 7.4",
+   "scores": {
+    "pleasure": 6.8,
+    "different": 7.5,
+    "emotion": 7.2,
+    "craft": 7.4
+   },
+   "notes": "Helen R. Hull's story captures the psychology of domestic defeat and sudden, fragile self-assertion with keen observation. Its weaknesses lie in a slightly dated melodramatic rhythm and heavy-handed metaphors, yet the portrait of Walter's internal shifting between timidity and triumph remains compelling."
+  },
+  "528a84334ff5": {
+   "key": "gutenberg/79928",
+   "title": "En route",
+   "author": "Helen R. Hull",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/79928",
+   "date": "2026-12-17",
+   "words": 4714,
+   "ease": 80.7,
+   "rare": 0.0171,
+   "cut": "judge",
+   "why": "below the bar: different 6.8, emotion 7.2, craft 7.4",
+   "scores": {
+    "pleasure": 7.5,
+    "different": 6.8,
+    "emotion": 7.2,
+    "craft": 7.4
+   },
+   "notes": "The story evokes a powerful atmospheric sense of coastal New England and marital strain, though the psychological transitions occasionally tilt into heavy-handed thematic messaging. Helen R. Hull captures the weight of memory and the quiet resilience of endurance with grace, even if the parallel between the old couple and the protagonists feels somewhat neat."
+  },
+  "4a9e4003c988": {
+   "key": "gutenberg/79926",
+   "title": "The Orneks and the Gogos",
+   "author": "Charles E. Fritch",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/79926",
+   "date": "2026-12-17",
+   "words": 4186,
+   "ease": 72.8,
+   "rare": 0.0207,
+   "cut": "judge",
+   "why": "below the bar: pleasure 6.5, different 7.0, emotion 3.0, craft 5.5",
+   "scores": {
+    "pleasure": 6.5,
+    "different": 7.0,
+    "emotion": 3.0,
+    "craft": 5.5
+   },
+   "notes": "The story offers a clever, mildly humorous spin on colonial exploitation by inverting the human-animal dynamic on Mars, though the prose leans heavily on cliché and the pacing drags in the middle. While the conceptual reversal is fun, the characterizations are paper-thin and the satirical bite remains rather toothless throughout."
+  },
+  "1fccd00c4390": {
+   "key": "gutenberg/79925",
+   "title": "The Ship of Ishtar",
+   "author": "Abraham Merritt",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/79925",
+   "date": "2026-12-17",
+   "words": 85160,
+   "ease": 80.7,
+   "rare": 0.0238,
+   "cut": "checks",
+   "why": "too many rare words (2.4 in 100)"
+  },
+  "81ccdf574008": {
+   "key": "gutenberg/79923",
+   "title": "The debt",
+   "author": "Helen R. Hull",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/79923",
+   "date": "2026-12-17",
+   "words": 21787,
+   "ease": 78.7,
+   "rare": 0.0116,
+   "cut": "judge",
+   "why": "below the bar: pleasure 6.8",
+   "scores": {
+    "pleasure": 6.8,
+    "different": 7.5,
+    "emotion": 8.5,
+    "craft": 8.0
+   },
+   "notes": "The prose is occasionally heavy and over-explicating, dragging in its middle sections under the weight of domestic repetition. Yet its uncompromising tracking of generational guilt and the bittersweet inevitability of aging redeems the narrative, culminating in a resonant and earned emotional gravity."
+  },
+  "33502ab22456": {
+   "key": "gutenberg/79922",
+   "title": "Enough is enough",
+   "author": "J. Anthony Ferlaine",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/79922",
+   "date": "2026-12-17",
+   "words": 1537,
+   "ease": 89.2,
+   "rare": 0.0047,
+   "cut": "judge",
+   "why": "below the bar: different 5.0, emotion 4.0, craft 6.5",
+   "scores": {
+    "pleasure": 7.5,
+    "different": 5.0,
+    "emotion": 4.0,
+    "craft": 6.5
+   },
+   "notes": "The story employs a light, conversational tone that makes the domestic dialogue bounce pleasantly, though the twist is telegraphed well in advance. Despite the predictability of the punchline, the narrative momentum carries the reader smoothly to the end with a satisfying, ironic sting."
+  },
+  "50a2dbef6329": {
+   "key": "gutenberg/79921",
+   "title": "No more the stars",
+   "author": "Irving E. Cox",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/79921",
+   "date": "2026-12-17",
+   "words": 7067,
+   "ease": 69.0,
+   "rare": 0.0102,
+   "cut": "judge",
+   "why": "below the bar: different 7.0, emotion 6.5, craft 6.8",
+   "scores": {
+    "pleasure": 7.5,
+    "different": 7.0,
+    "emotion": 6.5,
+    "craft": 6.8
+   },
+   "notes": "This story offers a brisk, engaging spin on mid-century pulp science fiction tropes, blending rebellion, psychological manipulation, and a planetary-scale sociological experiment. While the prose relies on familiar genre conventions and somewhat heavy-handed exposition, the narrative momentum carries the reader smoothly through its twists."
+  }
+ }
+}

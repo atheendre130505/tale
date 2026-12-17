@@ -1,74 +1,47 @@
 # Tale
 
-One or two stories a day, across every genre, each on one page, with short meanings above the harder words.
-A sister app to Read: the same calm, dark page, but fiction.
+Fiction to read for pleasure. An AI filter reads public-domain books up to 300 pages and cuts anything that wouldn't
+be a pleasure; what's left comes one card at a time with a spoiler-free summary. Swipe right to keep it for reading,
+left to pass. Nothing is ranked or recommended, and it never says who wrote a book or where it came from.
 
-It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add to Home screen**. The icon opens it like an
-app and always loads the latest version.
+It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add to Home screen**.
 
-## What arrives each day
-1. **A short story in today's genre.** The genre rotates through sci-fi, fantasy, mystery, horror, romance, adventure,
-   humor and literary, never repeating any of the last three days. On about 40% of days it's a **classic** (Poe,
-   Lovecraft, M. R. James, Wells, Saki, O. Henry, Chekhov, Chopin, Chesterton, Dunsany, Wodehouse…); otherwise it's a
-   fresh story written for Tale from one of a few dozen fun premises, in plain, easy English.
-2. **The next part of a serial,** a public-domain novel or novella about 1,800 words (8 minutes) a day: *The Machine
-   Stops*, *The Time Machine*, *The Hound of the Baskervilles*, *The Blue Castle*, *Dr Jekyll and Mr Hyde*,
-   *Persuasion*, *Treasure Island*, *Three Men in a Boat*, *The Great Gatsby*… When a book ends, the next one comes from
-   the next genre.
+## The funnel
+1. **Find.** English fiction from [Project Gutenberg](https://www.gutenberg.org), newest first, using the catalogue
+   Gutenberg publishes for programs and its mirror for programs. Standard Ebooks and Wikisource are written and can be
+   switched on in `pipeline/libraries.py`.
+2. **Measure, for free (no AI).** Cut if it's over 300 pages (90,000 words), harder than reading ease 55, or has more
+   than 2.2 rare words in every 100. For scale: *The Great Gatsby*, *Alice* and *Dubliners* have under 2;
+   *The Scarlet Letter* 2.5 and *Moby-Dick* 3.5.
+3. **Judge (AI, at most 10 books a day).** Gemini reads the whole text, blind (no title, author or reputation), and
+   scores your four factors from 0 to 10:
+   - **Pleasure to read**: easy and flowing, you want to keep going
+   - **Different storytelling**: unlike other stories in idea or telling
+   - **Emotional depth**: something real, honestly earned
+   - **Craft**: prose, living characters, structure, an ending that lands
 
-## Always on time
-Tomorrow's stories are written at **8 PM IST** the evening before, and the app shows them from **midnight on your
-phone's clock**. GitHub often starts scheduled runs late, so there are backup runs at 10:30 PM, 1 AM and 6 AM IST. Each
-run first writes any missing day, then tomorrow's, and stops at once if both are done.
+   Strict: each must reach **7.5**. One factor may be up to a point short if the average of all four is at least 8.
+4. **Deck.** What passes gets a spoiler-free summary and word hints (small meanings above rare words) from the same
+   reading. Newest first, with long and short books taking turns.
 
-## How the shelf is ranked
-Every story gets five scores. The highest goes to the top:
+Once a week, one book the AI cut goes in the deck, marked as cut with the reason, so you can see whether the filter
+is too harsh. Every book looked at, its scores and the reason for any cut are in `library/seen.json`.
 
-| Metric | What it means | Where it comes from |
-|---|---|---|
-| **Originality** | How different and inventive it is. Familiar, by-the-numbers stories score low. | Judged by the model (strict: 5 is ordinary) |
-| **Clarity** | Quality of the writing as something simple to understand | Model's view (60%) checked against the text's Flesch reading ease and how many words needed hints (40%) |
-| **Depth** | How much it makes you think or feel afterwards | Judged by the model |
-| **Goodreads** | The book's average rating | Curated by hand in `pipeline/catalog.py` (approximate); stories written for Tale have none and are ranked on the other four |
-| **Hook** | How gripping it is | Judged by the model |
-
-Only the top story is shown. There's nothing to rate: read whatever is up next. **Skip** (under it on the home
-screen) puts the next story first and the skipped one right behind it, so #1 and #2 swap. Your place in it is kept.
-Your taste is learned quietly from that alone: a skip lowers its genre a little, reading a story to the end raises it,
-and the genre you just read steps back a little so the shelf keeps rotating (at most 1.5 points either way).
-Favourite genres can also be marked in Settings if you ever want to. A serial's parts always come in order.
-
-## Reading
-- The whole story is on one page. At the end: the words with their meanings, where it comes from, and **Finished ·
-  next story**.
-- **Word hints**, always on: a few plain words sit above the harder words, on first use only, like Kindle's Word
-  Wise. The full list is at the end of each story.
-- **Reading ruler**, always on: a clear band at eye level, with the rest of the page dimmed. Tap any line to move it there.
-- Always dark, always the same serif. The only settings are text size and keeping the screen on.
-- No time left, no progress bar, no counts of what's stored or read, no streaks, nothing to rate, nothing to ask.
-  Read stories don't reopen.
-
-## Phone and laptop
-What you've read, exactly where you are in a story (to the line), the skip order and what your skips have taught it
-follow you between devices, with no setup. Each device sends its changes within a few seconds and checks for the
-other's every 15 seconds while open, and at once when you come back to it. It uses Tale's own two tables
-(`tale_progress`, `tale_meta`) in the same Supabase project as Read's sync. The page can read them, and can write only
-through a merge function (`tale_put`): "read" is never undone, and the newer place or skip order wins.
-
-## Sources
-Only legal ones: public-domain books from [Standard Ebooks](https://standardebooks.org) (proofread editions of Project
-Gutenberg texts) and stories written fresh by the model. Nothing comes from shadow libraries like Z-Library, which
-distribute copyrighted books without permission. Goodreads has no public API and forbids scraping, so its ratings are
-written into the catalogue by hand. Reddit (r/books, r/printSF) is asked how much a book is discussed when a serial
-starts; Reddit often refuses automated requests, and then this simply counts as zero.
+## Using it
+- **Swipe right** (or →): keep it. It goes to **To read** at the top.
+- **Swipe left** (or ←): pass. There's a few seconds to undo.
+- **To read**: open a book, read it in Tale, and tap **Finished** at the end.
 
 ## Setup
-- **Keys (for writing the stories only; the app needs none):** `.env` (git-ignored) with `GEMINI_API_KEY=...` and/or
-  `GROQ_API_KEY=...`, the same keys Read uses.
-- **Local run:** `python pipeline/build.py` writes today's stories; add `--ahead` for tomorrow's too. Other flags:
-  `--genre Horror`, `--classic`, `--date 2026-12-24`, `--force`.
+- **Key:** a free Gemini key from https://aistudio.google.com/apikey. Put it in a `.env` file in this folder as
+  `GEMINI_API_KEY=...` for local runs, and as a GitHub secret named `GEMINI_API_KEY` for the daily run.
+- **Local run:** `pip install -r requirements.txt`, then `python pipeline/build.py`. `--dry 40` finds and measures 40
+  books without the AI or saving anything.
 - **Preview:** `python -m http.server 8790 --directory site`, then open http://127.0.0.1:8790.
-- **Tuning:** `library/preferences.json` sets genre weights (0 turns a genre off) and `classic_share`.
-  `pipeline/catalog.py` lists every book, story and premise.
-- **GitHub:** push to a repo named `tale`, add `GEMINI_API_KEY` and `GROQ_API_KEY` as repository secrets, and turn on
-  Pages (Settings → Pages → Source: GitHub Actions). The site is then at `https://<you>.github.io/tale/`.
+- **Daily:** GitHub runs it at 06:00 IST, with a backup at 12:00 that only finishes the day's 10.
+- **Tuning:** the factors and the bar are at the top of `pipeline/judge.py`; length, ease and rare words in
+  `pipeline/checks.py`.
+
+## Phone and laptop
+What you've kept, passed and finished, and your place in a book, sync through the table `tale_progress` in the
+Supabase project `read-xp-sync`. That project is paused at the moment, so until it's restored each device keeps its own.

@@ -1,5 +1,5 @@
-// Tale — a calm daily reader for fiction. One or two stories a day across every genre, each on one page, with short
-// meanings above the harder words. Everything you do here (what you've read, what you skip) stays on this device.
+// Tale — fiction an AI filter has let through, one card at a time with a spoiler-free summary. Swipe right to keep a
+// story for reading, left to pass. It never says who wrote a story or where it came from, and nothing is ranked.
 "use strict";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -12,12 +12,10 @@ const I = {   // line icons (no emoji anywhere)
   right: '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M4.5 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   x: '<svg viewBox="0 0 20 20" width="14" height="14"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 };
-const GENRES = ["Sci-fi", "Fantasy", "Mystery", "Horror", "Romance", "Adventure", "Humor", "Literary"];
-const KEEP_DAYS = 30;
+const KEEP_DAYS = 30;          // for places in the old daily issues, whose keys start with a date
 
 // ───────── storage (device only) ─────────
-const DEF = { settings: { fs: 19, awake: true, rulerPos: 0.3, fav: [] },
-              progress: {}, chats: {}, taste: {}, lastGenre: "", after: {}, metaT: {} };
+const DEF = { settings: { fs: 19, awake: true, rulerPos: 0.3 }, progress: {} };
 let S;
 try { const raw = JSON.parse(localStorage.getItem("tale") || "{}");
       S = { ...structuredClone(DEF), ...raw, settings: { ...DEF.settings, ...(raw.settings || {}) } }; }
@@ -27,7 +25,7 @@ addEventListener("storage", e => { if (e.key === "tale") try { const o = JSON.pa
 const dayKey = t => new Date(t).toLocaleDateString("en-CA");
 (function prune() {                                        // forget stories older than a month
   const cut = dayKey(Date.now() - KEEP_DAYS * 864e5);
-  for (const k of Object.keys(S.progress)) if (k.slice(0, 10) < cut) { delete S.progress[k]; delete S.chats[k]; }
+  for (const k of Object.keys(S.progress)) if (k.slice(0, 10) < cut) { delete S.progress[k]; }
 })();
 
 // ───────── look: always dark, serif, with word hints and the reading ruler ─────────
@@ -39,8 +37,6 @@ function applySettings() {
   $('meta[name="theme-color"]').setAttribute("content", getComputedStyle(r).getPropertyValue("--bg").trim() || "#faf9f5");
   setRulerTop();
 }
-let toastT;
-function toast(msg, ms = 1800) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
 
 let lock = null;   // keep the screen on while reading
 async function wake(on) {
@@ -57,29 +53,21 @@ document.addEventListener("visibilitychange", () => {
 
 // ───────── phone and laptop in step ─────────
 // A small database (Supabase project "read-xp-sync", Tale's own tables) keeps every device in step, with no setup:
-// for each story, whether it's read and exactly where you are in it; plus the skip order and what your skips and
-// finishes have taught it about your taste. Each device sends its changes within a few seconds, checks for the
-// other's every 15 s while open and at once when you come back to it. The server merges: "read" is never undone, the
-// newer place wins, the newer skip order wins. The key is Supabase's public site key, meant to live in page code: it
+// for each story, whether you're done with it (finished or passed) and exactly where you are in it. Each device sends
+// its changes within a few seconds, checks for the other's every 15 s while open and at once when you come back to it.
+// The server merges: "done" is never undone and the newer place wins. The key is Supabase's public site key, meant to live in page code: it
 // can read, and write only through that merge.
 const SB = "https://nnaurcreujedzmehadom.supabase.co", SBK = "sb_publishable_65MKC44yF7_IlH10WgmLnA_WjbQo9kP";
-const SHARED = ["after", "taste", "lastGenre", "fav"];
-S.after ||= {}; S.metaT ||= {};
-const getShared = k => k === "fav" ? S.settings.fav : S[k];
-const setShared = (k, v) => { if (k === "fav") S.settings.fav = v || []; else S[k] = v ?? (k === "lastGenre" ? "" : {}); };
-function stamp(...ks) { for (const k of ks) S.metaT[k] = Date.now(); }
 const sig = x => JSON.stringify([!!x.done, x.at || 0, x.place || null, x.t || 0]);
 const sync = {
-  since: "", sent: {}, sentMeta: {}, timer: null, busy: null, dirty: false,
+  since: "", sent: {}, timer: null, busy: null, dirty: false,
   hdr: { apikey: SBK },
   rows() { return Object.entries(S.progress).map(([key, p]) => ({ key, done: !!p.done, at: p.at || 0, place: p.place || null, t: p.t || 0 })); },
   async pull() {
     if (this.busy) await this.busy.catch(() => {});
     const q = this.since ? `&updated_at=gt.${encodeURIComponent(this.since)}` : "";
-    const [r, m] = await Promise.all([
-      fetch(`${SB}/rest/v1/tale_progress?select=key,done,at,place,t,updated_at&order=updated_at.asc${q}`, { cache: "no-store", headers: this.hdr }),
-      fetch(`${SB}/rest/v1/tale_meta?select=k,v,t`, { cache: "no-store", headers: this.hdr })]);
-    if (!r.ok || !m.ok) throw new Error(`sync ${r.status}/${m.status}`);
+    const r = await fetch(`${SB}/rest/v1/tale_progress?select=key,done,at,place,t,updated_at&order=updated_at.asc${q}`, { cache: "no-store", headers: this.hdr });
+    if (!r.ok) throw new Error(`sync ${r.status}`);
     const cut = dayKey(Date.now() - KEEP_DAYS * 864e5);
     let changed = false;
     for (const x of await r.json()) {
@@ -91,12 +79,8 @@ const sync = {
       if (x.done && !l.done) { l.done = true; l.at = x.at; changed = true; }
       if ((x.t || 0) > (l.t || 0)) { l.place = x.place; l.t = x.t; changed = true; }
     }
-    for (const x of await m.json()) {
-      this.sentMeta[x.k] = x.t;
-      if ((x.t || 0) > (S.metaT[x.k] || 0)) { setShared(x.k, x.v); S.metaT[x.k] = x.t; changed = true; }
-    }
     if (changed) save();
-    if (this.rows().some(x => this.sent[x.key] !== sig(x)) || SHARED.some(k => (S.metaT[k] || 0) > (this.sentMeta[k] || 0))) this.soon(500);
+    if (this.rows().some(x => this.sent[x.key] !== sig(x))) this.soon(500);
     return changed;
   },
   soon(ms = 2000) { this.dirty = true; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), ms); },
@@ -106,14 +90,11 @@ const sync = {
     const run = async () => {
       this.dirty = false;
       const rows = this.rows().filter(x => this.sent[x.key] !== sig(x));
-      const meta = {};
-      for (const k of SHARED) if ((S.metaT[k] || 0) > (this.sentMeta[k] || 0)) meta[k] = { v: getShared(k), t: S.metaT[k] };
-      if (!rows.length && !Object.keys(meta).length) return;
+      if (!rows.length) return;
       const r = await fetch(`${SB}/rest/v1/rpc/tale_put`, { method: "POST", keepalive: final,
-        headers: { ...this.hdr, "Content-Type": "application/json" }, body: JSON.stringify({ rows, meta }) });
+        headers: { ...this.hdr, "Content-Type": "application/json" }, body: JSON.stringify({ rows, meta: {} }) });
       if (!r.ok) throw new Error(r.status);
       for (const x of rows) this.sent[x.key] = sig(x);
-      for (const k in meta) this.sentMeta[k] = meta[k].t;
     };
     return (this.busy = run().catch(() => { this.dirty = true; this.timer = setTimeout(() => this.push(), 30000); })   // offline: try again
       .finally(() => { this.busy = null; }));
@@ -123,177 +104,151 @@ const sync = {
     let changed;
     try { changed = await this.pull(); } catch { return; }
     if (!changed || location.hash.startsWith("#/settings")) return;
-    if (!R) return route();                                  // on the shelf: show the new top story
-    if (R.p.done && justFinished !== R.key) return route();  // read on the other device: on to the next
-    const up = await nextUp();
-    if (up && pkey(up.date, up.s) !== R.key && !R.p.done)   // you opened another story there
-      return location.replace(`#/read/${up.date}/${encodeURIComponent(up.s.id)}`);
+    if (!R) return drag ? undefined : location.hash.startsWith("#/list") ? renderList() : renderDeck();
     if (Date.now() > (R.settle || 0) && R.p.place) restorePlace();   // moved on in this story there
   },
 };
 setInterval(() => sync.check(), 15000);
 
 // ───────── data ─────────
-let INDEX = [], ISSUES = {};
+let SHELF = [];
 async function getJSON(u) { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); return r.json(); }
-// Each day's stories are written the evening before and only appear from midnight (your clock), so they're always on time.
-async function loadIndex() {
-  try { INDEX = (await getJSON("issues/index.json")).filter(e => e.date <= dayKey(Date.now())); } catch { INDEX = []; }
-}
-async function issue(date) { return (ISSUES[date] ||= await getJSON(`issues/${date}.json`)); }
-const pkey = (date, s) => `${date}/${s.id}`;
-const isRead = (date, s) => !!S.progress[pkey(date, s)]?.done;
-
-// ───────── ranking: five metrics, nudged by your taste ─────────
-// Originality, clarity (simple to understand), depth (makes you think) and hook are judged per story, 0-10.
-// Goodreads is the book's average (0-5) for classics, mapped so 3.2★ is 0 and 4.5★ is 10; stories written for Tale
-// have none and are ranked on the other four. Your taste then moves a story up to 1.5 points: genres you mark as
-// favourites rise, stories you skip lower their genre a little and stories you finish raise it, and the genre you
-// just read gets a small step back so the queue keeps rotating.
-const METRICS = [["originality", "Originality"], ["clarity", "Clarity"], ["depth", "Depth"], ["goodreads", "Goodreads"], ["hook", "Hook"]];
-const grTo10 = g => Math.max(0, Math.min(10, (g - 3.2) / 1.3 * 10));
-function metricVals(s) {
-  const r = s.rating || {};
-  return { originality: r.originality, clarity: r.clarity, depth: r.depth, hook: r.hook, goodreads: r.goodreads == null ? null : grTo10(r.goodreads) };
-}
-function tasteNudge(s) {
-  let t = (S.taste[s.genre] || 0) * 0.5 + (S.settings.fav.includes(s.genre) ? 0.8 : 0);
-  if (S.lastGenre && S.lastGenre === s.genre && !s.series) t -= 0.4;
-  return Math.max(-1.5, Math.min(1.5, t));
-}
-function scoreOf(s) {
-  const v = Object.values(metricVals(s)).filter(x => typeof x === "number");
-  const base = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 5;
-  return { base, taste: tasteNudge(s), total: Math.max(0, Math.min(10, base + tasteNudge(s))) };
-}
-function metricsHTML(s) {
-  const v = metricVals(s), best = Math.max(...Object.values(v).filter(x => typeof x === "number"));
-  return `<div class="mx">${METRICS.map(([k, label]) => {
-    const x = v[k];
-    if (x == null) return `<span title="No Goodreads rating: written for Tale">${label} <b>–</b></span>`;
-    const shown = k === "goodreads" ? `${s.rating.goodreads.toFixed(1)}★` : x.toFixed(1);
-    return `<span class="${x === best ? "top" : ""}">${label} <b>${shown}</b></span>`;
-  }).join("")}</div>`;
-}
-
-const allStories = iss => iss.stories || [];
-// Every unread story from the last month, best score first. The story you last opened stays first until you finish
-// it, and a serial's parts always come in order (part 4 waits until part 3 is read).
-async function readingQueue() {
-  if (!INDEX.length) await loadIndex();
-  const out = [];
-  for (const e of INDEX.slice(0, KEEP_DAYS)) {
-    const iss = await issue(e.date).catch(() => null);
-    if (!iss) continue;
-    for (const s of allStories(iss)) if (!isRead(e.date, s)) out.push({ date: e.date, s, iss, score: scoreOf(s).total });
-  }
-  const firstPart = new Map();
-  for (const q of out) if (q.s.series) {
-    const k = q.s.series.title, f = firstPart.get(k);
-    if (!f || q.s.series.part < f.s.series.part) firstPart.set(k, q);
-  }
-  const ready = out.filter(q => !q.s.series || firstPart.get(q.s.series.title) === q);
-  const opened = q => S.progress[pkey(q.date, q.s)]?.t || 0;
-  const last = ready.reduce((m, q) => (opened(q) > (m ? opened(m) : 0) ? q : m), null);
-  const order = ready.sort((a, b) => (b === last) - (a === last) || b.score - a.score || b.date.localeCompare(a.date));
-  // a skipped story sits right behind the one that was next when you skipped it (1 becomes 2, 2 becomes 1)
-  for (const [k, behind] of Object.entries(S.after || {})) {
-    const i = order.findIndex(q => pkey(q.date, q.s) === k), j = order.findIndex(q => pkey(q.date, q.s) === behind);
-    if (i < 0 || j < 0) { if (i < 0) delete S.after[k]; continue; }
-    const [x] = order.splice(i, 1);
-    order.splice(order.indexOf(order.find(q => pkey(q.date, q.s) === behind)) + 1, 0, x);
-  }
-  return order;
-}
-async function nextUp() { return (await readingQueue())[0] || null; }
-const kindLine = s => s.series ? `${cap(s.kind)} · part ${s.series.part}${s.series.last ? " (the end)" : ` of about ${s.series.of}`}`
-                                : s.origin === "original" ? "Short story · written for Tale" : "Classic short story";
-const cap = t => t ? t[0].toUpperCase() + t.slice(1) : "";
-const byline = s => [s.credit?.author, s.credit?.year].filter(Boolean).join(", ");
+async function loadShelf() { SHELF = (await getJSON("shelf.json")).stories; }
+const pkey = s => `story/${s.id}`;
+const prog = s => S.progress[pkey(s)];
+const meta = s => !s.minutes ? "" : s.minutes < 60 ? `${s.minutes} min` : `About ${Math.round(s.minutes / 30) / 2} hours`.replace(".5", "½");
 
 // ───────── router ─────────
 async function route() {
-  const [view, a, b] = location.hash.replace(/^#\/?/, "").split("/");
+  const [view, a] = location.hash.replace(/^#\/?/, "").split("/");
   document.body.classList.remove("reading"); wake(false); R = null;
   scrollTo(0, 0);
   try {
-    if (view === "read") return await renderReader(a, decodeURIComponent(b));
     if (view === "settings") return renderSettings();
-    return await renderHome();
+    await loadShelf();
+    if (view === "read") return await renderReader(a);
+    return view === "list" ? renderList() : renderDeck();
   } catch (e) {
     app.innerHTML = `<div class="col"><div class="empty">Couldn't load the stories.<br><small>${esc(String(e))}</small><br><br><button class="btn" onclick="location.reload()">Try again</button></div></div>`;
   }
 }
 addEventListener("hashchange", route);
 
-// ───────── home: the shelf, best first ─────────
-function greeting() { const h = new Date().getHours(); return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
-async function renderHome() {
-  await loadIndex();
-  const q = await readingQueue(), up = q[0] || null;
-  const started = up && !!S.progress[pkey(up.date, up.s)]?.place;
-  app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div>
-      <div class="mid"></div><a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>
-    <div class="col">
-      <div class="hello"><h1>${greeting()}</h1><p>${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p></div>
-      ${up ? `<button class="begin" data-go="#/read/${up.date}/${encodeURIComponent(up.s.id)}"><div>
-          <div class="lab">${started ? "Continue reading" : "Up next"} · ${esc(up.s.genre)}</div><div class="t">${esc(up.s.title)}</div>
-          ${metricsHTML(up.s)}</div><div class="go">${I.right}</div></button>
-          ${q.length > 1 ? `<div class="skiprow"><button class="linkbtn" data-act="skip">Skip</button></div>` : ""}`
-        : INDEX.length ? `<div class="hello" style="padding:24px 0 34px"><p>You're all caught up. Tomorrow's stories arrive at midnight.</p></div>`
-        : `<div class="hello" style="padding:24px 0 34px"><p>No stories yet.</p></div>`}
-    </div>`;
+// ───────── the deck: one story at a time ─────────
+let passing = null;                                        // a story just passed on, still undoable
+let drag = null;                                           // the swipe in progress
+// newest first, but long and short take turns, so it isn't three novels in a row
+function fresh() {
+  const left = SHELF.filter(s => !prog(s)?.done && !prog(s)?.t && s.id !== passing?.id);
+  const long = left.filter(s => s.minutes >= 60), short = left.filter(s => s.minutes < 60), out = [];
+  const [a, b] = S.lastLong ? [short, long] : [long, short];  // the other kind from the card just swiped
+  while (a.length || b.length) { if (a.length) out.push(a.shift()); if (b.length) out.push(b.shift()); }
+  return out;
+}
+const kept = () => SHELF.filter(s => !prog(s)?.done && prog(s)?.t).sort((a, b) => prog(b).t - prog(a).t);
+function renderDeck() {
+  const s = fresh()[0], n = kept().length;
+  app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div><div class="mid"></div>
+      ${n ? `<a class="linkbtn" href="#/list">To read · ${n}</a>` : ""}<a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>
+    <main class="deck">${s ? `<article class="swipe" data-id="${esc(s.id)}">
+        <span class="mark no">Pass</span><span class="mark yes">Read</span>
+        ${s.cut ? `<div class="cutnote">Cut by the filter (${esc(s.cut)}). Shown so you can check it.</div>` : ""}
+        <h1>${esc(s.title)}</h1><p>${esc(s.summary)}</p><div class="by">${meta(s)}</div></article>
+      <div class="hint">Swipe left to pass, right to read</div>`
+    : `<div class="empty">That's every story for now. New ones arrive each day.</div>`}</main>`;
+}
+const FAR = () => Math.min(120, innerWidth * 0.25);       // how far counts as a swipe
+function tilt(card, x) {
+  card.style.transform = `translateX(${x}px) rotate(${x / 28}deg)`;
+  const k = Math.min(1, Math.abs(x) / FAR());
+  card.querySelector(".yes").style.opacity = x > 0 ? k : 0;
+  card.querySelector(".no").style.opacity = x < 0 ? k : 0;
+}
+function fling(card, right) {
+  if (card.dataset.gone) return;
+  card.dataset.gone = "1";
+  card.style.transition = "transform .25s ease-in, opacity .25s";
+  tilt(card, (right ? 1 : -1) * FAR());
+  requestAnimationFrame(() => { tilt(card, (right ? 1 : -1) * innerWidth); card.style.opacity = 0; });
+  setTimeout(() => {
+    const s = SHELF.find(x => x.id === card.dataset.id);
+    S.lastLong = s.minutes >= 60;
+    if (right) { settlePass(); keep(s); } else pass(s);
+    if (card.isConnected) renderDeck();
+  }, 230);
+}
+document.addEventListener("pointerdown", e => {
+  const card = e.target.closest?.(".swipe");
+  if (!card || card.dataset.gone || drag || e.button) return;
+  drag = { card, id: e.pointerId, x0: e.clientX, t0: e.timeStamp, x: 0 };
+  card.setPointerCapture(e.pointerId);
+  card.style.transition = "none";
+});
+document.addEventListener("pointermove", e => { if (drag?.id === e.pointerId) tilt(drag.card, drag.x = e.clientX - drag.x0); });
+function drop(e, cancelled) {
+  if (drag?.id !== e.pointerId) return;
+  const { card, x, t0 } = drag, speed = Math.abs(x) / Math.max(1, e.timeStamp - t0);
+  drag = null;
+  if (!cancelled && (Math.abs(x) > FAR() || (Math.abs(x) > 40 && speed > 0.5))) return fling(card, x > 0);
+  card.style.transition = "transform .2s";                 // not far enough: back to the middle
+  tilt(card, 0);
+}
+document.addEventListener("pointerup", e => drop(e, false));
+document.addEventListener("pointercancel", e => drop(e, true));   // the finger turned into a scroll
+document.addEventListener("keydown", e => {                // a laptop's arrow keys do the same
+  const card = $(".swipe");
+  if (card && !drag && !e.repeat && (e.key === "ArrowLeft" || e.key === "ArrowRight")) fling(card, e.key === "ArrowRight");
+});
+
+const keep = s => { (S.progress[pkey(s)] ||= { done: false }).t = Date.now(); save(); sync.soon(); };
+function markDone(s) {
+  const p = (S.progress[pkey(s)] ||= {});
+  p.done = true; p.at = p.t = Date.now();
+  save(); sync.soon(300);
+}
+// Passing hides a story for good on every device, so it can be undone for a few seconds first.
+function settlePass() { if (!passing) return; clearTimeout(passing.timer); markDone(passing); passing = null; $("#undo")?.remove(); }
+function pass(s) {
+  settlePass();
+  passing = { id: s.id, timer: setTimeout(settlePass, 6000) };
+  document.body.insertAdjacentHTML("beforeend", `<div id="undo" role="status"><span>Passed</span><button data-act="undo">Undo</button></div>`);
+}
+function undo() { if (!passing) return; clearTimeout(passing.timer); passing = null; $("#undo")?.remove(); route(); }
+
+// ───────── the stories you swiped right ─────────
+function renderList() {
+  const list = kept();
+  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/" aria-label="Back">${I.back}</a><div class="mid">To read</div></div></div>
+    <div class="col shelf">${list.map(s => `<article class="pick"><h2>${esc(s.title)}</h2><div class="by">${meta(s)}</div><p>${esc(s.summary)}</p>
+      <div class="acts"><a class="btn go" href="#/read/${esc(s.id)}">Read</a>
+      <button class="linkbtn" data-finish="${esc(s.id)}">Finished</button></div></article>`).join("")
+      || `<div class="empty">Nothing here yet. Swipe right on a story to keep it.</div>`}</div>`;
 }
 
 // ───────── reader: the whole story on one page ─────────
-let R = null, justFinished = null;
-
-async function renderReader(date, id) {
-  if (!INDEX.length) await loadIndex();
-  const iss = await issue(date), list = allStories(iss);
-  const s = list.find(x => x.id === id);
-  if (!s) { location.hash = "#/"; return; }
-  if (isRead(date, s) && justFinished !== pkey(date, s)) { location.replace("#/"); return; }   // read stories never reopen
-  if (!isRead(date, s)) {                                  // no jumping ahead: the shelf decides what's next
-    const up = await nextUp();
-    if (up && (up.date !== date || up.s.id !== s.id)) { location.replace(`#/read/${up.date}/${encodeURIComponent(up.s.id)}`); return; }
-  }
-  const p = (S.progress[pkey(date, s)] ||= { done: false });
-  p.t = Date.now(); save(); sync.soon();
-  R = { date, iss, s, p, key: pkey(date, s), used: new Set() };
+let R = null;
+async function renderReader(id) {
+  const s = SHELF.find(x => x.id === id);
+  if (!s) { location.replace("#/"); return; }
+  const { sections, glossary = [] } = await getJSON(`stories/${encodeURIComponent(id)}.json`);
+  keep(s);
+  R = { s, p: prog(s) };
+  const used = new Set();
   document.body.classList.add("reading"); wake(true);
-  const sc = scoreOf(s);
-  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/" aria-label="Shelf">${I.back}</a>
-      <div class="mid">${esc(s.genre)}</div></div></div>
+  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/list" aria-label="Back">${I.back}</a><div class="mid"></div></div></div>
     <article class="story">
-      <div class="kicker">${esc(s.genre)}</div>
       <h1>${esc(s.title)}</h1>
-      <div class="series">${esc(kindLine(s))}</div>
-      ${s.dek ? `<p class="dek">${esc(s.dek)}</p>` : ""}
-      <div class="meta">${esc(byline(s))}<i class="dot"></i><span title="Average of the five scores${sc.taste ? `, ${sc.taste > 0 ? "+" : ""}${sc.taste.toFixed(1)} for your taste` : ""}">Score ${sc.total.toFixed(1)}</span></div>
-      ${metricsHTML(s)}
-      <div id="thread">${s.sections.map((_, k) => sectionHTML(k)).join("")}</div><div id="end"></div><div class="after"></div>
+      <div class="meta">${meta(s)}</div>
+      <div id="thread">${sections.map((b, k) => `<section class="sec${k === 0 ? " first" : ""}" data-sec="${k}">${md(b, { gloss: glossary, used })}</section>`).join("")}</div>
+      <div class="end"><p class="tbc">The end.</p>
+        ${glossary.length ? `<h4>Words</h4><ul class="wordlist">${glossary.map(g => `<li><b>${esc(g.word)}</b>${esc(g.hint)}</li>`).join("")}</ul>` : ""}
+        <div class="endnext"><button class="primary" data-act="done"><span>Finished</span>${I.right}</button></div></div>
+      <div class="after"></div>
     </article>`;
-  drawEnd();
   const firstP = $(".sec p");
   rulerH = firstP ? parseFloat(getComputedStyle(firstP).lineHeight) : S.settings.fs * 1.7;
   setRulerTop();
   restorePlace();
-}
-
-function sectionHTML(k) {
-  return `<section class="sec${k === 0 ? " first" : ""}" data-sec="${k}">${md(R.s.sections[k].body, { gloss: R.s.glossary, used: R.used })}</section>`;
-}
-
-function drawEnd() {
-  const s = R.s;
-  $("#end").innerHTML = `<div class="end">
-    <p class="tbc">${s.series && !s.series.last ? "To be continued." : "The end."}</p>
-    ${s.glossary?.length ? `<h4>Words from this ${s.series ? "part" : "story"}</h4><ul class="wordlist">${s.glossary.map(g => `<li><b>${esc(g.word)}</b>${esc(g.hint)}</li>`).join("")}</ul>` : ""}
-    <h4>About</h4><p class="credit">${esc(s.series ? s.series.title : s.title)}${s.credit?.author ? ` · ${esc(s.credit.author)}` : ""}${s.credit?.year ? `, ${s.credit.year}` : ""}<br>
-      ${esc(s.credit?.license || "")}${s.credit?.url ? ` · <a href="${esc(s.credit.url)}" target="_blank" rel="noopener">the whole book</a>` : ""}</p>
-    <div class="endnext"><button class="primary" data-act="done"><span>${R.p.done ? "Back to the shelf" : "Finished · next story"}</span>${I.right}</button></div>
-  </div>`;
 }
 
 // ruler: a clear band at eye level; tap any line to move it there
@@ -355,7 +310,7 @@ function setPlace() {
   if (old && old.k === pl.k && Math.abs(old.f - pl.f) < 0.02) return;
   R.p.place = pl; R.p.t = Date.now(); save(); sync.soon();
 }
-function leaving() { setPlace(); sync.push(true); }
+function leaving() { settlePass(); setPlace(); sync.push(true); }
 addEventListener("pagehide", leaving);
 function restorePlace() {
   const pl = R.p.place;
@@ -368,79 +323,76 @@ function restorePlace() {
   document.fonts?.ready.then(go);
 }
 
-function markRead(key) {
-  const p = (S.progress[key] ||= {});
-  if (!p.done) {
-    p.done = true; p.at = Date.now();
-    const g = R?.s.genre;
-    if (g) S.taste[g] = Math.min(3, Math.round(((S.taste[g] || 0) + 0.15) * 100) / 100);   // read to the end: a little up
-  }
-  S.lastGenre = R?.s.genre || S.lastGenre;
-  p.t = Date.now();
-  stamp("taste", "lastGenre");
-  save(); sync.soon(300);
-}
-async function done() {
-  markRead(R.key);
-  await sync.push();                                     // tell the other device before moving on
-  const n = await nextUp();
-  location.hash = n ? `#/read/${n.date}/${encodeURIComponent(n.s.id)}` : "#/";
-}
-
-// Skip (on the shelf): the next story moves to the top and the skipped one sits right behind it, so 1 becomes 2 and
-// 2 becomes 1. Your place in it is kept. A skip also nudges its genre down a little (finishing one nudges it back up);
-// that is the only way your taste is learned: there's nothing to rate.
-async function skip() {
-  const q = await readingQueue();
-  if (q.length < 2) return toast("Nothing else on the shelf yet");
-  const [a, b] = q, ka = pkey(a.date, a.s), kb = pkey(b.date, b.s);
-  (S.after ||= {})[ka] = kb;
-  delete S.after[kb];                                    // skipping back and forth just swaps the two again
-  (S.progress[ka] ||= { done: false }).t = 0;
-  (S.progress[kb] ||= { done: false }).t = Date.now();
-  S.taste[a.s.genre] = Math.max(-3, Math.round(((S.taste[a.s.genre] || 0) - 0.3) * 100) / 100);
-  stamp("after", "taste");
-  save(); sync.soon(300); renderHome();
-}
-
 // ───────── settings ─────────
 function renderSettings() {
   const st = S.settings;
   const sw = k => `<button class="switch ${st[k] ? "on" : ""}" data-toggle="${k}" aria-label="${k}"></button>`;
-  const lean = g => { const t = S.taste[g] || 0; return t > 0.4 ? " · more" : t < -0.4 ? " · less" : ""; };
   app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/" aria-label="Back">${I.back}</a><div class="mid"></div></div></div>
   <div class="col set">
     <h2>Settings</h2>
-    <h3>What you like</h3>
-    <p class="note">Every genre keeps coming round. Tap any you love to lift them on your shelf (optional).
-      Skipping a story lowers its genre a little; reading one to the end raises it.</p>
-    <div class="chips">${GENRES.map(g => `<button class="tchip ${st.fav.includes(g) ? "on" : ""}" data-fav="${g}">${g}${lean(g)}</button>`).join("")}</div>
     <h3>Reading</h3>
     <div class="row"><label>Text size<small>${st.fs}px</small></label><div class="seg"><button data-fs="-1">A−</button><button data-fs="1">A+</button></div></div>
     <div class="row"><label>Keep the screen on while reading</label>${sw("awake")}</div>
-    <p class="preview">${md("The old captain gave a **wan** smile and pointed at the **quay**.", { gloss: [{ word: "wan", hint: "pale, tired" }, { word: "quay", hint: "boat dock" }] })}</p>
+    <p class="preview">The old captain gave a wan smile and pointed at the quay.</p>
     <h3>Phone and laptop</h3>
-    <p class="note">What you've read, where you are in a story and what you've skipped follow you on every device
+    <p class="note">What you've finished, what you've passed on and where you are in a story follow you on every device
       automatically.</p>
-    <p style="margin-bottom:60px"><button class="btn" data-act="reset-taste">Reset my likes</button></p>
   </div>`;
 }
 
 // ───────── one click handler ─────────
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-act],[data-toggle],[data-fs],[data-fav]");
+  const t = e.target.closest("[data-act],[data-toggle],[data-fs],[data-finish]");
   if (!t) return;
   const d = t.dataset, st = S.settings;
-  if (d.go) { location.hash = d.go; return; }
-  if (d.fav) { st.fav = st.fav.includes(d.fav) ? st.fav.filter(g => g !== d.fav) : [...st.fav, d.fav]; stamp("fav"); save(); sync.soon(); return renderSettings(); }
+  if (d.finish) { markDone(SHELF.find(s => s.id === d.finish)); return renderList(); }
   if (d.toggle) { st[d.toggle] = !st[d.toggle]; save(); applySettings(); return renderSettings(); }
   if (d.fs) { st.fs = Math.min(26, Math.max(15, st.fs + +d.fs)); save(); applySettings(); return renderSettings(); }
   switch (d.act) {
-    case "done": return done();
-    case "skip": return skip();
-    case "reset-taste": S.taste = {}; st.fav = []; stamp("taste", "fav"); save(); sync.soon(); toast("Likes reset"); return renderSettings();
+    case "done": markDone(R.s); location.hash = kept().length ? "#/list" : "#/"; return;
+    case "undo": return undo();
   }
 });
 applySettings();
 navigator.storage?.persist?.().catch(() => {});
-Promise.race([sync.pull().catch(() => {}), new Promise(r => setTimeout(r, 4000))]).finally(() => loadIndex().then(route));
+Promise.race([sync.pull().catch(() => {}), new Promise(r => setTimeout(r, 4000))]).finally(route);
+
+// ───────── dictionary: select a word while reading to see what it means ─────────
+// From the Free Dictionary API (dictionaryapi.dev, free and open, built on Wiktionary). Only the selected word is sent.
+const DICT = {};
+let dictT;
+async function lookUp(word) {
+  if (!(word in DICT)) {
+    DICT[word] = fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`)
+      .then(r => r.ok ? r.json() : [])
+      .then(d => (d[0]?.meanings || []).slice(0, 3).map(m => ({ pos: m.partOfSpeech, def: m.definitions?.[0]?.definition || "" })).filter(m => m.def))
+      .catch(() => null);
+  }
+  return DICT[word];
+}
+function closeDict() { $("#dict")?.remove(); }
+document.addEventListener("selectionchange", () => {
+  clearTimeout(dictT);
+  dictT = setTimeout(async () => {
+    const sel = getSelection(), word = sel.toString().trim().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
+    if (!R || sel.isCollapsed || !/^\p{L}[\p{L}’'-]{0,29}$/u.test(word) || !sel.anchorNode?.parentElement?.closest(".story")) return;
+    const rect = sel.getRangeAt(0).getBoundingClientRect();
+    closeDict();
+    document.body.insertAdjacentHTML("beforeend", `<div id="dict" role="dialog" aria-label="Meaning of ${esc(word)}"><b>${esc(word)}</b><div class="dm">Looking it up…</div></div>`);
+    const box = $("#dict");
+    const place = () => {
+      const below = rect.bottom + box.offsetHeight + 12 < innerHeight;
+      box.style.top = (below ? rect.bottom + 8 : rect.top - box.offsetHeight - 8) + "px";
+      box.style.left = Math.max(10, Math.min(innerWidth - box.offsetWidth - 10, rect.left + rect.width / 2 - box.offsetWidth / 2)) + "px";
+    };
+    place();
+    const ms = await lookUp(word.toLowerCase());
+    if (!box.isConnected) return;
+    box.querySelector(".dm").innerHTML = ms === null ? "Couldn't reach the dictionary."
+      : ms.length ? ms.map(m => `<p><i>${esc(m.pos)}</i> ${esc(m.def)}</p>`).join("") : "No meaning found.";
+    place();
+  }, 450);
+});
+document.addEventListener("pointerdown", e => { if (!e.target.closest("#dict")) closeDict(); });
+addEventListener("scroll", closeDict, { passive: true });
+addEventListener("hashchange", closeDict);

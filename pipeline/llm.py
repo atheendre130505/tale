@@ -55,6 +55,7 @@ def _wait_for_groq(r):
 _pool: dict | None = None
 _dead: set = set()          # (provider, model) whose daily quota ran out
 problems: dict = {}         # provider -> "quota" | "invalid": what to warn you about at the end of a run
+last_finish = ""            # why the last Gemini answer ended: STOP, or MAX_TOKENS when it was cut off
 
 
 def _version(name: str) -> float:
@@ -128,7 +129,8 @@ def models() -> list[str]:
     return [m for p, m in pool()["best"] if p == "gemini"] or ["gemini-3-flash-preview"]
 
 
-def _call(provider, model, prompt, system, json_out, temperature, max_tokens):
+def _call(provider, model, prompt, system, json_out, temperature, max_tokens, schema=None):
+    global last_finish
     if provider == "gemini":
         body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
                 "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens}}
@@ -136,10 +138,14 @@ def _call(provider, model, prompt, system, json_out, temperature, max_tokens):
             body["systemInstruction"] = {"parts": [{"text": system}]}
         if json_out:
             body["generationConfig"]["responseMimeType"] = "application/json"
+        if schema:                                          # Gemini then answers only in exactly this shape
+            body["generationConfig"]["responseSchema"] = schema
         r = requests.post(f"{GEMINI}/models/{model}:generateContent", params={"key": GEMINI_KEY}, json=body, timeout=180)
         if r.status_code != 200:
             return None, r
-        parts = (r.json().get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+        cand = (r.json().get("candidates") or [{}])[0]
+        last_finish = cand.get("finishReason", "")
+        parts = cand.get("content", {}).get("parts", [])
         return "".join(p.get("text", "") for p in parts if not p.get("thought")), r
     msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     body = {"model": model, "messages": msgs, "temperature": temperature, "max_completion_tokens": max_tokens}
@@ -160,7 +166,7 @@ def _daily_quota_gone(r) -> bool:
 
 
 def generate(prompt: str, *, tier: str = "best", system: str = "", json_out: bool = False,
-             temperature: float = 0.7, max_tokens: int = 8192, shrink=None) -> str:
+             temperature: float = 0.7, max_tokens: int = 8192, shrink=None, schema=None) -> str:
     """shrink(max_chars) -> a smaller version of the prompt, used when a model only takes small requests."""
     last = None
     for provider, model in pool()[tier]:
@@ -175,7 +181,7 @@ def generate(prompt: str, *, tier: str = "best", system: str = "", json_out: boo
             p, mt = fit
         for attempt in range(3):
             try:
-                text, r = _call(provider, model, p, system, json_out, temperature, mt)
+                text, r = _call(provider, model, p, system, json_out, temperature, mt, schema if provider == "gemini" else None)
             except requests.RequestException as e:
                 last = e
                 time.sleep(10)
@@ -226,5 +232,6 @@ def generate_json(prompt: str, **kw):
                     return json.loads(m.group(0))
                 except json.JSONDecodeError:
                     pass
-        print("  malformed JSON, asking again", flush=True)
+        print(f"  unusable answer ({'cut off at the length limit' if last_finish == 'MAX_TOKENS' else 'not valid JSON'}), "
+              "asking again", flush=True)
     raise ValueError("the model kept returning malformed JSON")

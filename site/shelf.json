@@ -1,0 +1,18 @@
+{
+ "stories": [
+  {
+   "id": "9aa796aa6fb1",
+   "title": "The big tick",
+   "summary": "A rigid, orderly manager inherits a dead colleague's pocket watch, which begins ticking with a maddening, ominous weight. As the ticking dictates his every erratic move, he descends into a desperate, paranoid race against an inevitable doom.",
+   "minutes": 12
+  },
+  {
+   "id": "545e5dc35c0e",
+   "title": "The radio man returns",
+   "summary": "An interdimensional adventurer returns to Earth to help thwart an invisible bomber threatening the President, using futuristic science and quick wits to outmaneuver criminals and spies. It feels like a breathless, old-school pulp adventure brimming with enthusiastic implausibility.",
+   "minutes": 29,
+   "cut": "below the bar: pleasure 6.2, different 4.5, emotion 3.0, craft 4.8"
+  }
+ ],
+ "audited": "2026-12-17"
+}
