@@ -4,7 +4,7 @@ the deck with a summary. Nothing is ranked or recommended: the filter only cuts.
   1. find      one story from each library in turn, newest first (libraries.py)
   2. measure   length, reading ease, rare words: plain counting, no AI (checks.py)
   3. judge     the AI gets the title, author and an excerpt, judges from what it knows of the book (or the
-               excerpt), and passes it when its five scores average 7 (judge.py):
+               excerpt), and passes it when its five scores average 6 and pleasure is 7 (judge.py):
                30 books a day, or up to 40 when fewer than 2 have passed
   4. shelf     what passes goes in, with its summary and word hints
 
@@ -161,13 +161,14 @@ def main():
             misses = 0
             judged += 1
             seen["stories"][sid] = {**rec, "cut": "" if v["pass"] else "judge", "why": v["why"], "scores": v.get("scores"),
-                                    "known": v.get("known"), "notes": v["notes"], "summary": v.get("summary", "")}
+                                    "known": v.get("known"), "genre": v.get("genre", ""), "notes": v["notes"], "summary": v.get("summary", "")}
             print(f"  {'PASS' if v['pass'] else 'cut '}  {v['why']:40.40} | {s['source']}: {title}", flush=True)
             audit = not v["pass"] and audit_due and v.get("summary")
             if v["pass"] or audit:
                 titles.add(plain(title))
                 write(STORIES / f"{sid}.json", {"sections": to_sections(s["blocks"]), "glossary": v["hints"]})
-                card = {"id": sid, "title": title, "summary": v["summary"], "minutes": max(1, round(m["words"] / WPM)), "added": today}
+                card = {"id": sid, "title": title, "summary": v["summary"], "minutes": max(1, round(m["words"] / WPM)),
+                        "pages": max(1, round(m["words"] / 300)), "genre": v.get("genre", ""), "added": today}
                 if v["pass"]:
                     card["score"] = average(v["scores"])          # the deck shows the highest rated first
                 if audit:                                         # shown once, marked as cut, so you can check the filter

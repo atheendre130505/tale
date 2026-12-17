@@ -1,12 +1,34 @@
 {
  "stories": [
   {
+   "id": "9886f5a29ef6",
+   "title": "Riders of the wind",
+   "summary": "Trapped in a loveless marriage with a dry academic in foggy London, a free-spirited young woman yearns for adventure and the untamed spirit of her late, nomadic father. Reading this feels like a wistful escape from parlor walls into sun-baked deserts and open seas.",
+   "minutes": 293,
+   "pages": 234,
+   "added": "2026-12-17",
+   "score": 7.3,
+   "genre": "Adventure"
+  },
+  {
+   "id": "f9b74e9adaaa",
+   "title": "Summer storms",
+   "summary": "In a sun-baked midwestern town, a capable young woman who runs her own successful bookstore values her hard-won independence above all else. Her life is complicated by an architect friend who is engaged to a traditional girl, setting the stage for a subtle clash of modern ideals and romance.",
+   "minutes": 26,
+   "pages": 21,
+   "added": "2026-12-17",
+   "score": 7.16,
+   "genre": "Romance"
+  },
+  {
    "id": "31edd6b8c5cf",
    "title": "Marriage inside out",
    "summary": "Set in the early twentieth century, a young bride suddenly walks away from her marriage and steps into the unknown. This introspective and evocative opening captures the heavy weight of social expectations, the tense atmosphere of matrimony, and a sharp, urgent need for personal autonomy.",
    "minutes": 32,
    "added": "2026-12-17",
-   "score": 7.0
+   "score": 7.0,
+   "pages": 25,
+   "genre": "Literary fiction"
   },
   {
    "id": "38b2a398275a",
@@ -14,7 +36,9 @@
    "summary": "A ruthless young financier takes over a centuries-old chemical firm and cancels a mysterious, perpetual shipping order against strict warnings. Told entirely through business memos, letters, and news reports, the story builds an atmospheric and chilling case of corporate rationalism colliding with unknown, ancient forces.",
    "minutes": 6,
    "added": "2026-12-17",
-   "score": 7.9
+   "score": 7.9,
+   "pages": 5,
+   "genre": "Horror"
   },
   {
    "id": "2ffcbce36843",
@@ -22,7 +46,9 @@
    "summary": "An aging, clumsy farmer lives alone on his land, navigating the heavy silence following his wife's death. As his well-meaning children push him to surrender his independence, he clings to familiar routines, memories, and his old radio. The reading experience is gentle, melancholic, and deeply intimate, capturing a quiet portrait of grief and stubborn endurance.",
    "minutes": 12,
    "added": "2026-12-17",
-   "score": 7.2
+   "score": 7.2,
+   "pages": 10,
+   "genre": "Literary fiction"
   },
   {
    "id": "0667802874e4",
@@ -30,7 +56,9 @@
    "summary": "A werewolf and a disgruntled former sorcerer find themselves navigating the surprisingly mundane realities of a socialist village. It reads like a whimsical, darkly comic fable about bureaucracy, memory, and the peculiar weight of everyday existence.",
    "minutes": 18,
    "added": "2026-12-17",
-   "score": 7.0
+   "score": 7.0,
+   "pages": 15,
+   "genre": "Fantasy"
   },
   {
    "id": "a2f709bbd953",
@@ -38,7 +66,9 @@
    "summary": "As Earth braces for a catastrophic planetary heat surge, a jaded man navigates a sprawling city rapidly descending into hedonistic madness and desperate violence. It feels like an oppressive, breathless plunge into a collapsing world, capturing the raw, suffocating tension of humanity facing its final hours.",
    "minutes": 14,
    "added": "2026-12-17",
-   "score": 7.26
+   "score": 7.26,
+   "pages": 11,
+   "genre": "Science fiction"
   },
   {
    "id": "bb01fdbc6fb0",
@@ -46,7 +76,9 @@
    "summary": "High above Earth, a fledgling space station becomes an accidental crossroads for the dead, who drift indifferently through bulkheads and crew quarters alike. The atmosphere feels chilling and atmospheric, driven by a quiet cosmic weirdness that slowly wears down the crew as investigators arrive from below.",
    "minutes": 9,
    "added": "2026-12-17",
-   "score": 7.06
+   "score": 7.06,
+   "pages": 7,
+   "genre": "Science fiction"
   },
   {
    "id": "545e5dc35c0e",
@@ -54,7 +86,9 @@
    "summary": "An interdimensional adventurer suddenly arrives on Earth just as an invisible bomber threatens the President. It feels like a breathless, old-school pulp adventure brimming with enthusiastic implausibility.",
    "minutes": 29,
    "cut": "below the bar: pleasure 6.2, different 4.5, emotion 3.0, craft 4.8",
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "pages": 23,
+   "genre": "Science fiction"
   }
  ],
  "audited": "2026-12-17"

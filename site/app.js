@@ -1,6 +1,6 @@
-// Tale — fiction an AI filter has let through, one card at a time with a spoiler-free summary. Swipe right to keep a
-// story for reading, left to put it off: it comes back at the end of the queue a month later, and a second swipe left
-// removes it for good. It never says who wrote a story or where it came from, and nothing is ranked.
+// Tale — fiction an AI filter has let through. Discover shows every book that passed, highest rated first, with a
+// spoiler-free summary; you add the ones you want to My library and read them there. "Not for me" puts a book away
+// for a month, then it comes back at the end; putting it away again removes it for good. No author or source shown.
 "use strict";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -105,7 +105,7 @@ const sync = {
     let changed;
     try { changed = await this.pull(); } catch { return; }
     if (!changed || location.hash.startsWith("#/settings")) return;
-    if (!R) return drag ? undefined : location.hash.startsWith("#/list") ? renderList() : renderDeck();
+    if (!R) return rerender();
     if (Date.now() > (R.settle || 0) && R.p.place) restorePlace();   // moved on in this story there
   },
 };
@@ -117,7 +117,9 @@ async function getJSON(u) { const r = await fetch(u, { cache: "no-cache" }); if 
 async function loadShelf() { SHELF = (await getJSON("shelf.json")).stories; }
 const pkey = s => `story/${s.id}`;
 const prog = s => S.progress[pkey(s)];
-const meta = s => !s.minutes ? "" : s.minutes < 60 ? `${s.minutes} min` : `About ${Math.round(s.minutes / 30) / 2} hours`.replace(".5", "½");
+const time = s => !s.minutes ? "" : s.minutes < 60 ? `${s.minutes} min` : `About ${Math.round(s.minutes / 30) / 2} hours`.replace(".5", "½");
+const pages = s => s.pages || Math.max(1, Math.round(s.minutes * 240 / 300));   // 300 words to a page
+const meta = s => !s.minutes ? "" : `${pages(s)} ${pages(s) === 1 ? "page" : "pages"} · ${time(s)}`;
 
 // ───────── router ─────────
 async function route() {
@@ -128,100 +130,65 @@ async function route() {
     if (view === "settings") return renderSettings();
     await loadShelf();
     if (view === "read") return await renderReader(a);
-    return view === "list" ? renderList() : renderDeck();
+    return view === "library" ? renderLibrary() : renderHome();
   } catch (e) {
     app.innerHTML = `<div class="col"><div class="empty">Couldn't load the stories.<br><small>${esc(String(e))}</small><br><br><button class="btn" onclick="location.reload()">Try again</button></div></div>`;
   }
 }
 addEventListener("hashchange", route);
 
-// ───────── the deck: one story at a time ─────────
-let drag = null;                                           // the swipe in progress
-// Newest first, with long and short taking turns so it isn't three novels in a row. A story swiped left is away for a
-// month, then joins the end of the queue.
+// ───────── Discover and My library ─────────
 const MONTH = 30 * 864e5;
 const later = s => S.later?.[s.id];
-function fresh() {
+function fresh() {                                         // Discover: not added, not put away; highest rated first
   const all = SHELF.filter(s => !prog(s)?.done && !prog(s)?.t && !(later(s) && Date.now() - later(s) < MONTH));
   const left = all.filter(s => !later(s)), back = all.filter(later).sort((a, b) => later(a) - later(b));
-  left.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));   // highest rated first
+  left.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
   return left.concat(back);
 }
 const kept = () => SHELF.filter(s => !prog(s)?.done && prog(s)?.t).sort((a, b) => prog(b).t - prog(a).t);
-function renderDeck() {
-  const s = fresh()[0], n = kept().length;
-  app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div><div class="mid"></div>
-      ${n ? `<a class="linkbtn" href="#/list">To read · ${n}</a>` : ""}<a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>
-    <main class="deck">${s ? `<article class="swipe" data-id="${esc(s.id)}">
-        <span class="mark no">${later(s) ? "Remove" : "Later"}</span><span class="mark yes">Read</span>
-        ${later(s) ? `<div class="cutnote">Back after a month. Swipe left again to remove it for good.</div>` : ""}
-        ${s.cut ? `<div class="cutnote">Cut by the filter (${esc(s.cut)}). Shown so you can check it.</div>` : ""}
-        <h1>${esc(s.title)}</h1><p>${esc(s.summary)}</p><div class="by">${meta(s)}</div></article>
-      <div class="hint">Swipe right to read, left for later</div>`
-    : `<div class="empty">That's every story for now. More arrive each morning.</div>`}</main>`;
+const finished = () => SHELF.filter(s => prog(s)?.done && prog(s)?.read).sort((a, b) => prog(b).at - prog(a).at);
+const tile = (s, where) => `<article class="tile">
+    ${where === "discover" ? `<div class="open">` : `<a class="open" href="#/read/${esc(s.id)}">`}${s.genre ? `<div class="genre">${esc(s.genre)}</div>` : ""}<h2>${esc(s.title)}</h2>
+      ${s.cut ? `<div class="cutnote">Cut by the filter (${esc(s.cut)}). Shown so you can check it.</div>` : ""}
+      <p>${esc(s.summary)}</p>${where === "discover" ? "</div>" : "</a>"}
+    <div class="foot"><span>${meta(s)}</span><span class="acts">${
+      where === "discover" ? `<button class="linkbtn" data-away="${esc(s.id)}">${later(s) ? "Remove" : "Not for me"}</button>
+        <button class="btn add" data-add="${esc(s.id)}">Add to library</button>`
+      : where === "library" ? `<button class="linkbtn" data-drop="${esc(s.id)}">Remove</button><button class="linkbtn" data-finish="${esc(s.id)}">Finished</button>
+        <a class="btn add" href="#/read/${esc(s.id)}">Read</a>` : ""}</span></div></article>`;
+function bar(here) {
+  const n = kept().length;
+  return `<div class="bar"><div class="in"><div class="word">Tale</div>
+    <nav class="tabs"><a href="#/" class="${here === "discover" ? "on" : ""}">Discover</a>
+      <a href="#/library" class="${here === "library" ? "on" : ""}">My library${n ? ` · ${n}` : ""}</a></nav>
+    <div class="mid"></div><a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>`;
 }
-const FAR = () => Math.min(120, innerWidth * 0.25);       // how far counts as a swipe
-function tilt(card, x) {
-  card.style.transform = `translateX(${x}px) rotate(${x / 28}deg)`;
-  const k = Math.min(1, Math.abs(x) / FAR());
-  card.querySelector(".yes").style.opacity = x > 0 ? k : 0;
-  card.querySelector(".no").style.opacity = x < 0 ? k : 0;
+function renderHome() {
+  const list = fresh();
+  app.innerHTML = bar("discover") + `<main class="lib">
+    ${list.length ? `<div class="grid">${list.map(s => tile(s, "discover")).join("")}</div>`
+      : `<div class="empty">That's every book for now. More arrive each morning.</div>`}</main>`;
 }
-function fling(card, right) {
-  if (card.dataset.gone) return;
-  card.dataset.gone = "1";
-  card.style.transition = "transform .25s ease-in, opacity .25s";
-  tilt(card, (right ? 1 : -1) * FAR());
-  requestAnimationFrame(() => { tilt(card, (right ? 1 : -1) * innerWidth); card.style.opacity = 0; });
-  setTimeout(() => {
-    const s = SHELF.find(x => x.id === card.dataset.id);
-    if (right) keep(s); else putOff(s);
-    if (card.isConnected) renderDeck();
-  }, 230);
+function renderLibrary() {
+  const list = kept(), done = finished();
+  app.innerHTML = bar("library") + `<main class="lib">
+    ${list.length ? `<div class="grid">${list.map(s => tile(s, "library")).join("")}</div>`
+      : `<div class="empty">Nothing here yet. Add books from Discover.</div>`}
+    ${done.length ? `<h3>Finished</h3><div class="grid">${done.map(s => tile(s, "finished")).join("")}</div>` : ""}</main>`;
 }
-document.addEventListener("pointerdown", e => {
-  const card = e.target.closest?.(".swipe");
-  if (!card || card.dataset.gone || drag || e.button) return;
-  drag = { card, id: e.pointerId, x0: e.clientX, t0: e.timeStamp, x: 0 };
-  card.setPointerCapture(e.pointerId);
-  card.style.transition = "none";
-});
-document.addEventListener("pointermove", e => { if (drag?.id === e.pointerId) tilt(drag.card, drag.x = e.clientX - drag.x0); });
-function drop(e, cancelled) {
-  if (drag?.id !== e.pointerId) return;
-  const { card, x, t0 } = drag, speed = Math.abs(x) / Math.max(1, e.timeStamp - t0);
-  drag = null;
-  if (!cancelled && (Math.abs(x) > FAR() || (Math.abs(x) > 40 && speed > 0.5))) return fling(card, x > 0);
-  card.style.transition = "transform .2s";                 // not far enough: back to the middle
-  tilt(card, 0);
-}
-document.addEventListener("pointerup", e => drop(e, false));
-document.addEventListener("pointercancel", e => drop(e, true));   // the finger turned into a scroll
-document.addEventListener("keydown", e => {                // a laptop's arrow keys do the same
-  const card = $(".swipe");
-  if (card && !drag && !e.repeat && (e.key === "ArrowLeft" || e.key === "ArrowRight")) fling(card, e.key === "ArrowRight");
-});
+const rerender = () => location.hash.startsWith("#/library") ? renderLibrary() : renderHome();
 
 const keep = s => { (S.progress[pkey(s)] ||= { done: false }).t = Date.now(); if (S.later) delete S.later[s.id]; save(); sync.soon(); };
-// Swiped left: away for a month (kept on this device). Swiped left again when it comes back: removed for good.
 function putOff(s) {
   if (later(s)) { delete S.later[s.id]; return markDone(s); }
   (S.later ||= {})[s.id] = Date.now(); save();
 }
-function markDone(s) {
+function markDone(s, read) {
   const p = (S.progress[pkey(s)] ||= {});
   p.done = true; p.at = p.t = Date.now();
+  if (read) p.read = true;
   save(); sync.soon(300);
-}
-
-// ───────── the stories you swiped right ─────────
-function renderList() {
-  const list = kept();
-  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/" aria-label="Back">${I.back}</a><div class="mid">To read</div></div></div>
-    <div class="col shelf">${list.map(s => `<article class="pick"><h2>${esc(s.title)}</h2><div class="by">${meta(s)}</div><p>${esc(s.summary)}</p>
-      <div class="acts"><a class="btn go" href="#/read/${esc(s.id)}">Read</a>
-      <button class="linkbtn" data-finish="${esc(s.id)}">Finished</button></div></article>`).join("")
-      || `<div class="empty">Nothing here yet. Swipe right on a story to keep it.</div>`}</div>`;
 }
 
 // ───────── reader: the whole story on one page ─────────
@@ -234,7 +201,7 @@ async function renderReader(id) {
   R = { s, p: prog(s) };
   const used = new Set();
   document.body.classList.add("reading"); wake(true);
-  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/list" aria-label="Back">${I.back}</a><div class="mid"></div></div></div>
+  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/library" aria-label="Back">${I.back}</a><div class="mid"></div></div></div>
     <article class="story">
       <h1>${esc(s.title)}</h1>
       <div class="meta">${meta(s)}</div>
@@ -326,7 +293,7 @@ function restorePlace() {
 function renderSettings() {
   const st = S.settings;
   const sw = k => `<button class="switch ${st[k] ? "on" : ""}" data-toggle="${k}" aria-label="${k}"></button>`;
-  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/" aria-label="Back">${I.back}</a><div class="mid"></div></div></div>
+  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/library" aria-label="Back">${I.back}</a><div class="mid"></div></div></div>
   <div class="col set">
     <h2>Settings</h2>
     <h3>Reading</h3>
@@ -341,14 +308,18 @@ function renderSettings() {
 
 // ───────── one click handler ─────────
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-act],[data-toggle],[data-fs],[data-finish]");
+  const t = e.target.closest("[data-act],[data-toggle],[data-fs],[data-finish],[data-away],[data-add],[data-drop]");
   if (!t) return;
   const d = t.dataset, st = S.settings;
-  if (d.finish) { markDone(SHELF.find(s => s.id === d.finish)); return renderList(); }
+  const book = id => SHELF.find(s => s.id === id);
+  if (d.finish) { markDone(book(d.finish), true); return rerender(); }
+  if (d.away) { putOff(book(d.away)); return rerender(); }
+  if (d.add) { keep(book(d.add)); return rerender(); }
+  if (d.drop) { delete S.progress[pkey(book(d.drop))]; save(); sync.soon(); return rerender(); }
   if (d.toggle) { st[d.toggle] = !st[d.toggle]; save(); applySettings(); return renderSettings(); }
   if (d.fs) { st.fs = Math.min(26, Math.max(15, st.fs + +d.fs)); save(); applySettings(); return renderSettings(); }
   switch (d.act) {
-    case "done": markDone(R.s); location.hash = kept().length ? "#/list" : "#/"; return;
+    case "done": markDone(R.s, true); location.hash = "#/library"; return;
   }
 });
 applySettings();

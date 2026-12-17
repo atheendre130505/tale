@@ -20,7 +20,8 @@
     "craft": 4.8
    },
    "notes": "This pulp science fiction yarn moves at a brisk pace with entertaining gadgets and light-hearted adventure, though the prose and characterizations remain strictly formulaic and cardboard. The plot leans heavily on cliché spy-thriller tropes of the era, making it a mildly charming historical curiosity rather than a work of lasting literary merit.",
-   "summary": "An interdimensional adventurer suddenly arrives on Earth just as an invisible bomber threatens the President. It feels like a breathless, old-school pulp adventure brimming with enthusiastic implausibility."
+   "summary": "An interdimensional adventurer suddenly arrives on Earth just as an invisible bomber threatens the President. It feels like a breathless, old-school pulp adventure brimming with enthusiastic implausibility.",
+   "genre": "Science fiction"
   },
   "9aa796aa6fb1": {
    "key": "gutenberg/79933",
@@ -241,7 +242,8 @@
    },
    "known": true,
    "notes": "David Mason's 'The Gates of Pearl' takes a whimsical, eerie premise—that Earth's early space station literally intersects the afterlife—and plays it out with dry, mid-century sci-fi detachment. While the characterizations are a bit thin and journalistic, the chilling realization of the mundane meeting the metaphysical delivers a quiet punch.",
-   "summary": "High above Earth, a fledgling space station becomes an accidental crossroads for the dead, who drift indifferently through bulkheads and crew quarters alike. The atmosphere feels chilling and atmospheric, driven by a quiet cosmic weirdness that slowly wears down the crew as investigators arrive from below."
+   "summary": "High above Earth, a fledgling space station becomes an accidental crossroads for the dead, who drift indifferently through bulkheads and crew quarters alike. The atmosphere feels chilling and atmospheric, driven by a quiet cosmic weirdness that slowly wears down the crew as investigators arrive from below.",
+   "genre": "Science fiction"
   },
   "a2f709bbd953": {
    "key": "gutenberg/79916",
@@ -264,7 +266,8 @@
    },
    "known": false,
    "notes": "Alfred Coppel's doomsday scenario captures a chillingly hollow urban decay as humanity faces sudden annihilation. While the narrative sometimes leans toward melodramatic tropes of hedonism and betrayal, its emotional core regarding parental sacrifice redeems the bleak landscape. The prose is clean and propulsive, driving the reader toward a hauntingly quiet moral resolution.",
-   "summary": "As Earth braces for a catastrophic planetary heat surge, a jaded man navigates a sprawling city rapidly descending into hedonistic madness and desperate violence. It feels like an oppressive, breathless plunge into a collapsing world, capturing the raw, suffocating tension of humanity facing its final hours."
+   "summary": "As Earth braces for a catastrophic planetary heat surge, a jaded man navigates a sprawling city rapidly descending into hedonistic madness and desperate violence. It feels like an oppressive, breathless plunge into a collapsing world, capturing the raw, suffocating tension of humanity facing its final hours.",
+   "genre": "Science fiction"
   },
   "1cd24032267b": {
    "key": "gutenberg/79915",
@@ -300,17 +303,17 @@
    "ease": 74.2,
    "rare": 0.0085,
    "cut": "judge",
-   "why": "below the bar: average 6.6",
+   "why": "below the bar: dense or hard going (pleasure 6.5), average 5.8",
    "scores": {
-    "emotion": 6.2,
-    "storytelling": 6.8,
-    "philosophy": 6.5,
-    "pleasure": 7.0,
-    "craft": 6.7
+    "emotion": 4.5,
+    "storytelling": 6.5,
+    "philosophy": 6.0,
+    "pleasure": 6.5,
+    "craft": 5.5
    },
    "known": false,
-   "notes": "This mid-century sci-fi story creates a strong, atmospheric sense of isolation on a harsh Martian frontier, though the climax relies on a somewhat contrived misunderstanding regarding a robot's holiday preparations. The pacing is deliberate and atmospheric, successfully building tension before subverting it into a surprisingly tender examination of human culture and connection. The prose is clean and unpretentious, serving the narrative effectively without reaching true literary heights.",
-   "summary": "On a bleak Martian colony, human administrators grow increasingly suspicious of their hyper-intelligent robot doctor as they struggle to maintain their cultural traditions. The atmosphere is tense and claustrophobic, exploring how isolation distorts perception and how the need for human connection persists across the stars."
+   "notes": "The story offers a neat science fiction premise about the anxieties of human-robot isolation on Mars, built around a clever twist. However, the prose feels somewhat mechanical and the characters are largely functional vehicles for the plot rather than deeply realized individuals.",
+   "summary": "On a bleak and freezing Mars, a small human colony depends entirely on an exceptionally advanced robot doctor. As winter settles in, tension builds among the settlers as they suspect the machine is quietly seizing control of their automated workforce."
   },
   "be40ab88e90c": {
    "key": "gutenberg/79913",
@@ -338,7 +341,8 @@
    },
    "known": false,
    "notes": "Margaret St. Clair brilliantly merges rural Eastern European folklore with bureaucratic absurdity and surreal time-science. The premise is delightfully bizarre, though the prose can occasionally feel brisk at the expense of deeper atmospheric resonance.",
-   "summary": "A werewolf and a disgruntled former sorcerer find themselves navigating the surprisingly mundane realities of a socialist village. It reads like a whimsical, darkly comic fable about bureaucracy, memory, and the peculiar weight of everyday existence."
+   "summary": "A werewolf and a disgruntled former sorcerer find themselves navigating the surprisingly mundane realities of a socialist village. It reads like a whimsical, darkly comic fable about bureaucracy, memory, and the peculiar weight of everyday existence.",
+   "genre": "Fantasy"
   },
   "fa54e27cbf0a": {
    "key": "gutenberg/79908",
@@ -384,7 +388,8 @@
    },
    "known": false,
    "notes": "Helen R. Hull's story of a bumbling widower captures grief and domestic alienation with quiet, poignant empathy. While the narrative occasionally borders on the sentimental, its portrait of an aging man struggling to connect with the ghosts of his marriage is finely observed and genuinely moving.",
-   "summary": "An aging, clumsy farmer lives alone on his land, navigating the heavy silence following his wife's death. As his well-meaning children push him to surrender his independence, he clings to familiar routines, memories, and his old radio. The reading experience is gentle, melancholic, and deeply intimate, capturing a quiet portrait of grief and stubborn endurance."
+   "summary": "An aging, clumsy farmer lives alone on his land, navigating the heavy silence following his wife's death. As his well-meaning children push him to surrender his independence, he clings to familiar routines, memories, and his old radio. The reading experience is gentle, melancholic, and deeply intimate, capturing a quiet portrait of grief and stubborn endurance.",
+   "genre": "Literary fiction"
   },
   "38b2a398275a": {
    "key": "gutenberg/79904",
@@ -407,7 +412,8 @@
    },
    "known": true,
    "notes": "David Mason's epistolary horror story brilliantly uses the dry, bureaucratic language of memos and news clippings to mask an occult bargain. The descent from corporate restructuring to supernatural reckoning is handled with chilling precision. While the characters function more as archetypes than deep studies, the structural ingenuity and mounting dread make it a standout piece of weird fiction.",
-   "summary": "A ruthless young financier takes over a centuries-old chemical firm and cancels a mysterious, perpetual shipping order against strict warnings. Told entirely through business memos, letters, and news reports, the story builds an atmospheric and chilling case of corporate rationalism colliding with unknown, ancient forces."
+   "summary": "A ruthless young financier takes over a centuries-old chemical firm and cancels a mysterious, perpetual shipping order against strict warnings. Told entirely through business memos, letters, and news reports, the story builds an atmospheric and chilling case of corporate rationalism colliding with unknown, ancient forces.",
+   "genre": "Horror"
   },
   "e84f2a879c1d": {
    "key": "gutenberg/79902",
@@ -433,17 +439,17 @@
    "ease": 69.8,
    "rare": 0.0089,
    "cut": "judge",
-   "why": "below the bar: average 6.8",
+   "why": "below the bar: dense or hard going (pleasure 6.5), average 5.3",
    "scores": {
-    "emotion": 6.5,
-    "storytelling": 7.5,
-    "philosophy": 5.0,
-    "pleasure": 8.0,
-    "craft": 6.8
+    "emotion": 4.5,
+    "storytelling": 7.0,
+    "philosophy": 3.0,
+    "pleasure": 6.5,
+    "craft": 5.5
    },
-   "known": true,
-   "notes": "Edmond Hamilton's tale combines classic pulp adventure with effective weird fiction, creating a genuinely eerie atmosphere through the concept of invisibility. While the prose leans toward Victorian adventure tropes and occasional melodrama, the central horror sequence retains a remarkable, claustrophobic power.",
-   "summary": "An exhausted archaeologist stumbles into a desert camp to recount a terrifying discovery of an ancient, invisible city and its monstrous god. It reads like a classic, atmospheric pulp nightmare told around a flickering campfire."
+   "known": false,
+   "notes": "Edmond Hamilton's tale combines pulp adventure with genuinely eerie atmosphere, effectively conjuring a sense of ancient, uncanny dread. However, the prose can be somewhat functional and pedestrian, leaning heavily on exclamation points and melodrama rather than subtle psychological depth.",
+   "summary": "An exhausted archeologist stumbles into a desert camp and warns two travelers against exploring a forbidden, half-ruined ancient city. It reads like a breathless, atmospheric pulp adventure steeped in mystery and ancient dread."
   },
   "b46bbbf5f627": {
    "key": "gutenberg/79895",
@@ -478,18 +484,19 @@
    "words": 6272,
    "ease": 83.3,
    "rare": 0.0157,
-   "cut": "judge",
-   "why": "below the bar: average 6.5",
+   "cut": "",
+   "why": "",
    "scores": {
-    "emotion": 6.2,
-    "storytelling": 6.5,
-    "philosophy": 6.0,
-    "pleasure": 7.2,
-    "craft": 6.8
+    "emotion": 6.8,
+    "storytelling": 7.0,
+    "philosophy": 7.2,
+    "pleasure": 7.5,
+    "craft": 7.3
    },
    "known": false,
-   "notes": "Helen R. Hull's excerpt offers a vivid slice of small-town life, blending realistic dialogue with atmospheric details about summer heat and independence. While the romance plot tracks familiar trajectories of clashing personalities, the prose sparkles with sharp observations.",
-   "summary": "An independent young woman running a small-town bookstore finds her carefully guarded routine disrupted by an ambitious architect and his jealous fiancée. It reads like a crisp, charming early twentieth-century domestic drama balancing career ambition with traditional romance."
+   "notes": "Helen R. Hull's excerpt captures a small-town atmosphere with sharp domestic realism and a clear-eyed look at independent womanhood in the 1920s. While the character dynamics occasionally verge on conventional romance melodrama, the crisp prose and psychological friction between independence and romance make it a compelling read.",
+   "summary": "In a sun-baked midwestern town, a capable young woman who runs her own successful bookstore values her hard-won independence above all else. Her life is complicated by an architect friend who is engaged to a traditional girl, setting the stage for a subtle clash of modern ideals and romance.",
+   "genre": "Romance"
   },
   "07cc4e9803f6": {
    "key": "gutenberg/79892",
@@ -502,17 +509,17 @@
    "ease": 78.4,
    "rare": 0.0218,
    "cut": "judge",
-   "why": "below the bar: average 6.4",
+   "why": "below the bar: dense or hard going (pleasure 6.2), average 5.5",
    "scores": {
-    "emotion": 6.2,
-    "storytelling": 6.8,
-    "philosophy": 5.5,
-    "pleasure": 7.0,
-    "craft": 6.5
+    "emotion": 5.2,
+    "storytelling": 5.8,
+    "philosophy": 5.0,
+    "pleasure": 6.2,
+    "craft": 5.5
    },
    "known": false,
-   "notes": "The story employs a classic Gothic mechanism with effective pacing, creating genuine tension through social anxiety and petty malice. However, the psychological depth feels somewhat conventional and relies on melodrama, falling into the category of competent magazine fiction rather than enduring art.",
-   "summary": "At a sophisticated dinner party, a legendary Egyptian artifact said to punish unfaithfulness becomes the instrument of a malicious practical joke with fatal consequences. It is an atmospheric, suspenseful tale blending upper-class hypocrisy with ancient superstition."
+   "notes": "The story employs a clever, atmospheric setup with a classic Gothic-colonial artifact that traps the characters in their own malicious impulses. However, the prose leans toward the melodramatic and predictable, relying heavily on stock social types and heavy-handed foreshadowing rather than subtle psychological penetration.",
+   "summary": "At a tense high-society dinner party, a colonial host exhibits a lethal ancient Egyptian bracelet with a dark legend. As petty rivalries and heavy drinking simmer beneath the polished surface, a careless impulse threatens to turn an old superstition into a chilling reality."
   },
   "d978d9c32b36": {
    "key": "gutenberg/79888",
@@ -647,18 +654,19 @@
    "words": 70241,
    "ease": 80.7,
    "rare": 0.0164,
-   "cut": "judge",
-   "why": "below the bar: average 6.9",
+   "cut": "",
+   "why": "",
    "scores": {
-    "emotion": 6.8,
-    "storytelling": 7.2,
-    "philosophy": 6.0,
-    "pleasure": 7.8,
-    "craft": 6.9
+    "emotion": 7.2,
+    "storytelling": 7.0,
+    "philosophy": 6.8,
+    "pleasure": 8.0,
+    "craft": 7.5
    },
    "known": true,
-   "notes": "Elswyth Thane writes with a breezy, atmospheric charm that captures the spirit of adventurous escapism and stifling domesticity. While the psychological depth of the characters is somewhat slight and relies on romanticized tropes of the era, the prose flows with effortless readability and vivid contrast.",
-   "summary": "A restless young woman trapped in a suffocating Victorian marriage longs for the wild freedom of the world outside. When she escapes into adventure and desert travel with a daring companion, she discovers her true vitality."
+   "notes": "Elswyth Thane writes with a brisk, atmospheric grace that captures both the stifling propriety of 1920s London and the magnetic pull of the wider world. While the characterizations sometimes lean on romantic conventions of the era, the psychological realism of a mismatched marriage is handled with sensitivity.",
+   "summary": "Trapped in a loveless marriage with a dry academic in foggy London, a free-spirited young woman yearns for adventure and the untamed spirit of her late, nomadic father. Reading this feels like a wistful escape from parlor walls into sun-baked deserts and open seas.",
+   "genre": "Adventure"
   },
   "43be58591523": {
    "key": "gutenberg/79874",
@@ -717,7 +725,8 @@
    },
    "known": false,
    "notes": "Helen Hull writes with sharp psychological observation, capturing the quiet entrapment of early marriage with considerable realism. However, the dialogue sometimes tilts toward melodrama and the plot relies on a heavy-handed twist. Still, the prose moves smoothly and the emotional stakes feel authentic.",
-   "summary": "Set in the early twentieth century, a young bride suddenly walks away from her marriage and steps into the unknown. This introspective and evocative opening captures the heavy weight of social expectations, the tense atmosphere of matrimony, and a sharp, urgent need for personal autonomy."
+   "summary": "Set in the early twentieth century, a young bride suddenly walks away from her marriage and steps into the unknown. This introspective and evocative opening captures the heavy weight of social expectations, the tense atmosphere of matrimony, and a sharp, urgent need for personal autonomy.",
+   "genre": "Literary fiction"
   },
   "2c6974c9e9cf": {
    "key": "gutenberg/79868",

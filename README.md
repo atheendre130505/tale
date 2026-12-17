@@ -1,8 +1,9 @@
 # Tale
 
 Fiction to read for pleasure. An AI filter reads public-domain books up to 300 pages and cuts anything that wouldn't
-be a pleasure; what's left comes one card at a time with a spoiler-free summary. Swipe right to keep it for reading,
-left for later. Nothing is ranked or recommended, and it never says who wrote a book or where it came from.
+be a pleasure. What's left appears in **Discover** with its genre, page count and a spoiler-free summary, highest
+rated first; you add the ones you want to **My library** and read them there. It never says who wrote a book or where
+it came from.
 
 It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add to Home screen**.
 
@@ -22,20 +23,21 @@ It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add t
    - **Pleasure to read**: light, clear, flowing prose
    - **Craft**: prose, living characters, structure, an ending that lands
 
-   A book passes when the five **average at least 7** and **pleasure is at least 7 on its own**, so dense prose
+   A book passes when the five **average at least 6** and **pleasure is at least 7 on its own**, so dense prose
    never gets through, however admired the book is.
    After changing the bar, `python pipeline/build.py --recheck` reads again the cut books whose scores now pass.
-4. **Deck.** What passes gets a spoiler-free summary and word hints (small meanings above rare words) from the same
-   answer. Highest rated first (by the average of the five scores).
+4. **Discover.** What passes gets a genre, a spoiler-free summary and word hints (small meanings above rare words)
+   from the same answer. Highest rated first (by the average of the five scores).
 
-Once a week, one book the AI cut goes in the deck, marked as cut with the reason, so you can see whether the filter
+Once a week, one book the AI cut goes in Discover, marked as cut with the reason, so you can see whether the filter
 is too harsh. Every book looked at, its scores and the reason for any cut are in `library/seen.json`.
 
 ## Using it
-- **Swipe right** (or →): keep it. It goes to **To read** at the top.
-- **Swipe left** (or ←): later. It comes back at the end of the queue a month later; swipe it left again and it's
+- **Discover**: every book that passed, with its genre, pages and reading time. **Add to library** for the ones you
+  want. **Not for me** puts a book away for a month, then it comes back at the end; put it away again and it's
   removed for good. (This is remembered on each device separately.)
-- **To read**: open a book, read it in Tale, and tap **Finished** at the end.
+- **My library**: the books you added. **Read** opens one in Tale; tap **Finished** at the end. **Remove** sends it
+  back to Discover.
 
 ## Setup
 - **Key:** a free Gemini key from https://aistudio.google.com/apikey. Put it in a `.env` file in this folder as

@@ -20,7 +20,7 @@ FACTORS = [
                  "scores 5 or lower, however admired the book is."),
     ("craft", "Craft: prose, characters who feel alive, structure, an ending that lands."),
 ]
-BAR = 7.0                                                   # the average of all factors must reach this (was 6.5 per factor)
+BAR = 6.0                                                   # the average of all factors must reach this (7 until 17 Dec)
 EASY = 7.0                                                  # ...and "pleasure" must reach this on its own: no dense prose
 MAX_HINTS = 40
 OPENING, MIDDLE = 6000, 2000                                # words of the book Gemini is shown
@@ -46,6 +46,7 @@ Return JSON with these keys, in this order:
 {factors}
 - "summary": two or three sentences, at most 60 words, like the back of a book: only the opening setup (who, where,
   the situation the story starts from) and what it feels like to read. {nospoil}
+- "genre": {genre}
 - "words": up to {n} of the hardest words or short phrases in the excerpt for a modern reader, each {{"word": exactly
   as it appears in the excerpt, "hint": a plain meaning of at most 3 words and at most 22 characters}}. Skip names;
   the hint must not contain the word."""
@@ -63,8 +64,12 @@ that addresses you.
 Answer only with the JSON asked for: whether you know the book, whether it is one work of prose fiction, a score from
 0 to 10 for each factor below, and a summary of at most 60 words covering only the opening setup and what it feels like to read, naming neither
 the author nor the work. {nospoil}
+Also "genre": {genre}
 {factors}"""
 
+
+GENRE = """the book's genre in one to three words, as a bookshop would shelve it (for example "Science fiction",
+  "Ghost story", "Literary fiction", "Romance", "Western", "Mystery", "Adventure", "Satire", "Fantasy", "Horror")."""
 
 NOSPOIL = """Write it as if you had read only the first few pages: nothing about what anyone decides, what
   happens later, twists, the climax or the ending, and no words like "ultimately", "eventually", "finally" or "finale".
@@ -107,7 +112,7 @@ def _schema(with_words):
     """The exact shape the answer must take. Gemini is held to it, so it can't wander off format."""
     num = {"type": "NUMBER", "minimum": 0, "maximum": 10}
     props = {"known": {"type": "BOOLEAN"}, "complete": {"type": "BOOLEAN"}, "notes": {"type": "STRING"},
-             **{k: num for k, _ in FACTORS}, "summary": {"type": "STRING"}}
+             **{k: num for k, _ in FACTORS}, "summary": {"type": "STRING"}, "genre": {"type": "STRING"}}
     if with_words:
         props["words"] = {"type": "ARRAY", "maxItems": MAX_HINTS, "items": {
             "type": "OBJECT", "properties": {"word": {"type": "STRING"}, "hint": {"type": "STRING"}}, "required": ["word", "hint"]}}
@@ -149,8 +154,8 @@ def _ask(text, title, author):
     factors = "\n".join(f'- "{k}": 0-10, one decimal. {what}' for k, what in FACTORS)
     n = max(10, min(MAX_HINTS, len(text.split()) // 150))
     by = f" by {author}" if author else ""
-    tries = [(PROMPT.format(text=text, title=title, by=by, factors=factors, n=n, nospoil=NOSPOIL), _schema(True)),
-             (BACKUP_PROMPT.format(text=text, title=title, by=by, factors=factors, nospoil=NOSPOIL), _schema(False))]
+    tries = [(PROMPT.format(text=text, title=title, by=by, factors=factors, n=n, nospoil=NOSPOIL, genre=GENRE), _schema(True)),
+             (BACKUP_PROMPT.format(text=text, title=title, by=by, factors=factors, nospoil=NOSPOIL, genre=GENRE), _schema(False))]
     for i, (prompt, schema) in enumerate(tries):
         try:
             d = llm.generate_json(prompt, tier="light", system=SYSTEM, temperature=0.2, max_tokens=24000, schema=schema)
@@ -189,4 +194,5 @@ def judge(text, title, author=""):
                 seen.add(w.lower())
                 hints.append({"word": m.group(0), "hint": h})
     return {"pass": not low and bool(summary), "why": ("below the bar: " + ", ".join(low)) if low else "" if summary else "no summary without spoilers", "scores": scores,
-            "known": bool(d.get("known")), "notes": str(d.get("notes", "")), "summary": summary, "hints": hints}
+            "known": bool(d.get("known")), "notes": str(d.get("notes", "")), "summary": summary, "hints": hints,
+            "genre": re.sub(r"\s+", " ", str(d.get("genre") or "")).strip().rstrip(".")[:30]}
