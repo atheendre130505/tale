@@ -1,0 +1,18 @@
+{
+ "name": "Leo Tolstoy",
+ "books": [
+  {"title": "The Death of Ivan Ilyich", "year": 1886, "se": "leo-tolstoy/short-fiction/various-translators#the-death-of-ivan-ilyitch"},
+  {"title": "How Much Land Does a Man Need?", "year": 1886, "se": "leo-tolstoy/short-fiction/various-translators#how-much-land-does-a-man-need"},
+  {"title": "Master and Man", "year": 1895, "se": "leo-tolstoy/short-fiction/various-translators#master-and-man"},
+  {"title": "Hadji Murad", "year": 1912, "se": "leo-tolstoy/hadji-murad/aylmer-maude"},
+  {"title": "Family Happiness", "year": 1859, "se": "leo-tolstoy/short-fiction/various-translators#family-happiness"},
+  {"title": "The Cossacks", "year": 1863, "gutenberg": 4761, "first": "Chapter I"},
+  {"title": "The Kreutzer Sonata", "year": 1889, "se": "leo-tolstoy/short-fiction/various-translators#the-kreutzer-sonata"},
+  {"title": "Father Sergius", "year": 1911, "se": "leo-tolstoy/short-fiction/various-translators#father-sergius"},
+  {"title": "Kholstomir: The History of a Horse", "year": 1886, "se": "leo-tolstoy/short-fiction/various-translators#kholstomir"},
+  {"title": "Childhood", "year": 1852, "gutenberg": 2142, "drop": 1},
+  {"title": "Resurrection", "year": 1899, "se": "leo-tolstoy/resurrection/louise-maude"},
+  {"title": "Anna Karenina", "year": 1878, "se": "leo-tolstoy/anna-karenina/constance-garnett"},
+  {"title": "War and Peace", "year": 1869, "se": "leo-tolstoy/war-and-peace/louise-maude_aylmer-maude"}
+ ]
+}

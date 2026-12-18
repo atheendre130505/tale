@@ -1,5 +1,5 @@
-// Tale — 30 random public-domain books a day. Discover shows each with its genre, pages and a spoiler-free summary; you add the ones you want to My library and read them there. "Not for me" puts a book away
-// for a month, then it comes back at the end; putting it away again removes it for good. No author or source shown.
+// Tale — one book at a time from a hand-picked list. It opens straight into the book; stop or finish it and the next
+// one starts. What you've read or stopped is in History, where any book can be picked up again.
 "use strict";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -53,17 +53,19 @@ document.addEventListener("visibilitychange", () => {
 
 // ───────── phone and laptop in step ─────────
 // A small database (Supabase project "read-xp-sync", Tale's own tables) keeps every device in step, with no setup:
-// for each story, whether you're done with it (finished or passed) and exactly where you are in it. Each device sends
+// for each book, exactly where you are in it and whether you finished or stopped it. Each device sends
 // its changes within a few seconds, checks for the other's every 15 s while open and at once when you come back to it.
-// The server merges: "done" is never undone and the newer place wins. The key is Supabase's public site key, meant to live in page code: it
+// The server merges: the newer place wins. The key is Supabase's public site key, meant to live in page code: it
 // can read, and write only through that merge.
 const SB = "https://nnaurcreujedzmehadom.supabase.co", SBK = "sb_publishable_65MKC44yF7_IlH10WgmLnA_WjbQo9kP";
 const sig = x => JSON.stringify([!!x.done, x.at || 0, x.place || null, x.t || 0]);
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // a preview must never touch the real record
 const sync = {
   since: "", sent: {}, timer: null, busy: null, dirty: false,
   hdr: { apikey: SBK },
   rows() { return Object.entries(S.progress).map(([key, p]) => ({ key, done: !!p.done, at: p.at || 0, place: p.place || null, t: p.t || 0 })); },
   async pull() {
+    if (LOCAL) return false;
     if (this.busy) await this.busy.catch(() => {});
     const q = this.since ? `&updated_at=gt.${encodeURIComponent(this.since)}` : "";
     const r = await fetch(`${SB}/rest/v1/tale_progress?select=key,done,at,place,t,updated_at&order=updated_at.asc${q}`, { cache: "no-store", headers: this.hdr });
@@ -85,7 +87,7 @@ const sync = {
   },
   soon(ms = 2000) { this.dirty = true; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), ms); },
   push(final = false) {
-    if (!this.dirty) return this.busy || Promise.resolve();
+    if (LOCAL || !this.dirty) return this.busy || Promise.resolve();
     clearTimeout(this.timer);
     const run = async () => {
       this.dirty = false;
@@ -104,33 +106,35 @@ const sync = {
     let changed;
     try { changed = await this.pull(); } catch { return; }
     if (!changed || location.hash.startsWith("#/settings")) return;
-    if (!R) return rerender();
+    if (!R || current()?.id !== R.s.id) return route();      // another book was opened, stopped or finished there
     if (Date.now() > (R.settle || 0) && R.p.place) restorePlace();   // moved on in this story there
   },
 };
 setInterval(() => sync.check(), 15000);
 
 // ───────── data ─────────
-let SHELF = [];
+let SHELF = [], LIST = "";
 async function getJSON(u) { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); return r.json(); }
-// Discover is today's 30. Books you add are also kept on this device (their card in S.books, their text in the
-// browser's cache), so they stay in My library after they leave Discover and the site drops their text.
-async function loadShelf() {
-  SHELF = (await getJSON("shelf.json")).stories;
-  const ids = new Set(SHELF.map(s => s.id));
-  for (const b of Object.values(S.books || {})) if (!ids.has(b.id)) SHELF.push(b);
-}
+async function loadShelf() { const d = await getJSON("shelf.json"); SHELF = d.stories; LIST = d.name || ""; }
 const bookURL = id => `stories/${encodeURIComponent(id)}.json`;
-const cacheBook = id => caches?.open("tale-books").then(c => c.add(bookURL(id))).catch(() => {});
+// Only the book you're on is kept on the device, so it opens without a connection; the one before it is deleted.
 async function getBook(id) {
-  try { return await getJSON(bookURL(id)); }
-  catch (e) {
-    const hit = await caches?.open("tale-books").then(c => c.match(bookURL(id))).catch(() => null);
+  const c = await self.caches?.open("tale-books").catch(() => null);
+  try {
+    const r = await fetch(bookURL(id), { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    if (c) (async () => {
+      for (const k of await c.keys()) if (!k.url.endsWith(bookURL(id))) await c.delete(k);
+      await c.put(bookURL(id), r.clone());
+    })().catch(() => {});
+    return await r.clone().json();
+  } catch (e) {
+    const hit = await c?.match(bookURL(id));
     if (hit) return hit.json();
     throw e;
   }
 }
-const pkey = s => `story/${s.id}`;
+const pkey = s => `book/${s.id}`;
 const prog = s => S.progress[pkey(s)];
 const time = s => !s.minutes ? "" : s.minutes < 60 ? `${s.minutes} min` : `About ${Math.round(s.minutes / 30) / 2} hours`.replace(".5", "½");
 const pages = s => s.pages || Math.max(1, Math.round(s.minutes * 240 / 300));   // 300 words to a page
@@ -138,118 +142,115 @@ const meta = s => !s.minutes ? "" : `${pages(s)} ${pages(s) === 1 ? "page" : "pa
 
 // ───────── router ─────────
 async function route() {
-  const [view, a] = location.hash.replace(/^#\/?/, "").split("/");
+  const [view] = location.hash.replace(/^#\/?/, "").split("/");
   document.body.classList.remove("reading"); wake(false); R = null;
   scrollTo(0, 0);
   try {
     if (view === "settings") return renderSettings();
     await loadShelf();
-    if (view === "read") return await renderReader(a);
-    return view === "library" ? renderLibrary() : view === "history" ? renderHistory() : renderHome();
+    return view === "history" ? renderHistory() : await renderReader();
   } catch (e) {
     app.innerHTML = `<div class="col"><div class="empty">Couldn't load the stories.<br><small>${esc(String(e))}</small><br><br><button class="btn" onclick="location.reload()">Try again</button></div></div>`;
   }
 }
 addEventListener("hashchange", route);
 
-// ───────── Discover and My library ─────────
-const MONTH = 30 * 864e5;
-const later = s => S.later?.[s.id];
-const DISCOVER = 30;
-function fresh() {                                         // Discover: the first 30 not added, read or discarded
-  return SHELF.filter(s => !prog(s)?.done && !prog(s)?.t && !later(s)).slice(0, DISCOVER);
+// ───────── the list: one book at a time ─────────
+// How a book was closed travels inside its place, so every device agrees and the newest action wins:
+// "read" (finished here), "before" (already read it) or "stopped". Your place is kept in case you come back.
+const closed = s => prog(s)?.place?.how;
+// The open book you touched last; otherwise the first in the list you haven't started.
+function current() {
+  const open = SHELF.filter(s => !closed(s));
+  return open.filter(s => prog(s)?.t).sort((a, b) => prog(b).t - prog(a).t)[0] || open[0];
 }
-const kept = () => SHELF.filter(s => !prog(s)?.done && prog(s)?.t).sort((a, b) => prog(b).t - prog(a).t);
-const MAX_LIB = 50;                                        // books kept on the device at most
-const full = () => kept().length >= MAX_LIB;
-const tile = (s, where) => `<article class="tile">
-    ${where === "discover" ? `<div class="open">` : `<a class="open" href="#/read/${esc(s.id)}">`}${s.genre ? `<div class="genre">${esc(s.genre)}</div>` : ""}<h2>${esc(s.title)}</h2>
-      <p>${esc(s.summary)}</p>${where === "discover" ? "</div>" : "</a>"}
-    ${s.ease != null ? `<div class="prose" title="Reading ease (higher is easier; 60-70 is plain English) and rare words in every 100">Ease ${Math.round(s.ease)} · ${(s.rare * 100).toFixed(1)} rare words in 100</div>` : ""}
-    <div class="foot"><span>${meta(s)}</span><span class="acts">${
-      where === "discover" ? `<button class="linkbtn" data-away="${esc(s.id)}">Not for me</button>
-        ${full() ? `<span class="full">Library full</span>` : `<button class="btn add" data-add="${esc(s.id)}">Add to library</button>`}`
-      : where === "library" ? `<button class="linkbtn" data-drop="${esc(s.id)}">Delete</button><button class="linkbtn" data-finish="${esc(s.id)}">Finished</button>
-        <a class="btn add" href="#/read/${esc(s.id)}">Read</a>` : ""}</span></div></article>`;
-function bar(here) {
-  const n = kept().length;
-  return `<div class="bar"><div class="in"><div class="word">Tale</div>
-    <nav class="tabs"><a href="#/" class="${here === "discover" ? "on" : ""}">Discover</a>
-      <a href="#/library" class="${here === "library" ? "on" : ""}">My library${n ? ` · ${n}` : ""}</a>
-      <a href="#/history" class="${here === "history" ? "on" : ""}">History</a></nav>
-    <div class="mid"></div><a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>`;
-}
-function renderHome() {
-  const list = fresh();
-  app.innerHTML = bar("discover") + `<main class="lib">
-    ${list.length ? `<div class="grid">${list.map(s => tile(s, "discover")).join("")}</div>`
-      : `<div class="empty">That's every book for now. More arrive each morning.</div>`}</main>`;
-}
-function renderLibrary() {
-  const list = kept();
-  app.innerHTML = bar("library") + `<main class="lib">
-    <h3>${list.length} of ${MAX_LIB} books</h3>
-    ${list.length ? `<div class="grid">${list.map(s => tile(s, "library")).join("")}</div>`
-      : `<div class="empty">Nothing here yet. Add books from Discover.</div>`}</main>`;
-}
-const day = t => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-function renderHistory() {
-  const h = S.history || [];
-  app.innerHTML = bar("history") + `<main class="lib">
-    <h3>Books you've read · ${h.length}</h3>
-    ${h.length ? `<ul class="history">${h.map(b => `<li><div><b>${esc(b.title)}</b><span>${[b.genre, b.pages && `${b.pages} pages`].filter(Boolean).map(esc).join(" · ")}</span></div>
-      <time>${day(b.at)}</time></li>`).join("")}</ul>`
-      : `<div class="empty">Books you finish will be listed here.</div>`}</main>`;
-}
-const rerender = () => location.hash.startsWith("#/library") ? renderLibrary()
-  : location.hash.startsWith("#/history") ? renderHistory() : renderHome();
-
-const keep = s => {
-  (S.progress[pkey(s)] ||= { done: false }).t = Date.now();
-  if (S.later) delete S.later[s.id];
-  if (!S.books?.[s.id]) { (S.books ||= {})[s.id] = s; cacheBook(s.id); }
-  save(); sync.soon();
-};
-const putOff = s => markDone(s, false);                     // "Not for me": discarded for good
-// Finished: the book is deleted from the device and listed in History. Either way it never shows in Discover again.
-function markDone(s, read) {
-  const p = (S.progress[pkey(s)] ||= {});
-  p.done = true; p.at = p.t = Date.now();
-  delete p.place;
-  if (read) (S.history ||= []).unshift({ id: s.id, title: s.title, genre: s.genre || "", pages: pages(s), at: p.at });
-  forget(s.id);
+function closeBook(s, how) {
+  const p = (S.progress[pkey(s)] ||= { done: false });
+  p.place = { k: 0, f: 0, ...p.place, how, title: s.title, pages: pages(s) };
+  p.t = Date.now();
   save(); sync.soon(300);
 }
-function forget(id) {                                      // the book's card and text off this device
-  if (S.books) delete S.books[id];
-  caches?.open("tale-books").then(c => c.delete(bookURL(id))).catch(() => {});
+function reopen(id) {
+  const p = S.progress[`book/${id}`], { k, f, how } = p.place;
+  p.place = how === "stopped" ? { k, f } : { k: 0, f: 0 };
+  p.t = Date.now();
+  save(); sync.soon(300);
+}
+function history() {                                       // plus what was finished before lists, on this device only
+  const now = Object.entries(S.progress).filter(([k, p]) => k.startsWith("book/") && p.place?.how)
+    .map(([k, p]) => ({ id: k.slice(5), title: p.place.title, pages: p.place.pages, how: p.place.how, at: p.t }));
+  return [...now, ...(S.history || [])].sort((a, b) => b.at - a.at);
+}
+const day = t => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const HOW = { stopped: "Stopped", before: "Read before" };
+function renderHistory() {
+  const h = history(), here = new Set(SHELF.map(s => s.id));
+  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/" aria-label="Back to the book">${I.back}</a><div class="mid">History</div></div></div>
+    <main class="lib">${h.length ? `<ul class="history">${h.map(b => `<li><div><b>${esc(b.title)}</b><span>${[HOW[b.how] || "Finished", b.pages && `${b.pages} pages`, day(b.at)].filter(Boolean).map(esc).join(" · ")}</span></div>
+      ${here.has(b.id) ? `<button class="linkbtn" data-reopen="${esc(b.id)}">${b.how === "stopped" ? "Pick it up again" : "Read again"}</button>` : ""}</li>`).join("")}</ul>`
+      : `<div class="empty">Books you finish or stop will be listed here.</div>`}</main>`;
 }
 
-// ───────── reader: the whole story on one page ─────────
+// ───────── reader ─────────
+// A long novel is shown a stretch at a time, cut at chapter starts; sections keep their number in the whole book, so
+// your place means the same thing everywhere.
 let R = null;
-async function renderReader(id) {
-  const s = SHELF.find(x => x.id === id);
-  if (!s) { location.replace("#/"); return; }
-  const { sections, glossary = [] } = await getBook(id);
-  keep(s);
-  R = { s, p: prog(s) };
-  const used = [], PART = 4;                                // a hint shows again every PART sections (~4 pages)
-  const usedIn = k => (used[Math.floor(k / PART)] ||= new Set());
+const STRETCH = 50;                                        // sections (about 300 words each) before the next cut
+function cuts(sections) {
+  const out = [0];
+  sections.forEach((b, k) => { if (k - out.at(-1) >= STRETCH && b.startsWith("## ") && sections.length - k > STRETCH / 3) out.push(k); });
+  return out;
+}
+async function renderReader() {
+  const s = current();
+  if (!s) {
+    app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div><div class="mid"></div><a class="linkbtn" href="#/history">History</a></div></div>
+      <div class="col"><div class="empty">That's every book in this list.</div></div>`;
+    return;
+  }
+  const { sections, glossary = [] } = await getBook(s.id);
+  if (location.hash.replace(/^#\/?/, "")) return;           // you went elsewhere while it loaded
+  const p = (S.progress[pkey(s)] ||= { done: false, t: Date.now() });
+  R = { s, p, sections, glossary, cuts: cuts(sections) };
   document.body.classList.add("reading"); wake(true);
-  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/library" aria-label="Back">${I.back}</a><div class="mid"></div></div></div>
+  showStretch(R.cuts.findLastIndex(c => c <= Math.max(0, p.place?.k ?? 0)));
+  restorePlace();
+}
+function showStretch(i) {
+  const { s, sections, glossary } = R, from = R.cuts[i], to = R.cuts[i + 1] ?? sections.length, last = to === sections.length;
+  const part = sections.slice(from, to), low = part.map(b => b.toLowerCase()), all = low.join("\n");
+  const gl = glossary.filter(g => all.includes(g.word.toLowerCase()));
+  const used = [], PART = 4;                                // a hint shows again every PART sections (~4 pages)
+  R.i = i;
+  app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div><div class="mid"></div>
+      <button class="linkbtn" data-act="ask">Stop this book</button><a class="linkbtn" href="#/history">History</a>
+      <a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>
     <article class="story">
-      <h1>${esc(s.title)}</h1>
-      <div class="meta">${meta(s)}</div>
-      <div id="thread">${sections.map((b, k) => `<section class="sec${k === 0 ? " first" : ""}" data-sec="${k}">${md(b, { gloss: glossary, used: usedIn(k) })}</section>`).join("")}</div>
-      <div class="end"><p class="tbc">The end.</p>
-        ${glossary.length ? `<h4>Words</h4><ul class="wordlist">${glossary.map(g => `<li><b>${esc(g.word)}</b>${esc(g.hint)}</li>`).join("")}</ul>` : ""}
-        <div class="endnext"><button class="primary" data-act="done"><span>Finished</span>${I.right}</button></div></div>
+      ${i === 0 ? `<h1>${esc(s.title)}</h1><div class="meta">${[LIST, s.year, meta(s)].filter(Boolean).map(x => esc(String(x))).join(" · ")}</div>`
+        : `<button class="linkbtn earlier" data-go="${i - 1}">Earlier chapters</button>`}
+      <div id="thread">${part.map((b, j) => `<section class="sec${from + j === 0 ? " first" : ""}" data-sec="${from + j}">${
+        md(b, { gloss: gl.filter(g => low[j].includes(g.word.toLowerCase())), used: (used[j >> 2] ||= new Set()) })}</section>`).join("")}</div>
+      <div class="end">${last ? `<p class="tbc">The end.</p>` : ""}
+        <div class="endnext">${last ? `<button class="primary" data-act="done"><span>Finished</span>${I.right}</button>`
+          : `<button class="primary" data-go="${i + 1}"><span>Continue</span>${I.right}</button>`}</div></div>
       <div class="after"></div>
     </article>`;
-  const firstP = $(".sec p");
+  const firstP = $(".sec p:not(:has(> b:only-child))");
   rulerH = firstP ? parseFloat(getComputedStyle(firstP).lineHeight) : S.settings.fs * 1.7;
   setRulerTop();
-  restorePlace();
+}
+function goStretch(i) {
+  const back = i < R.i;
+  showStretch(i);
+  R.settle = 0;
+  scrollTo(0, back ? Math.max(0, $(".end").getBoundingClientRect().top + scrollY - innerHeight) : 0);
+  R.p.place = back ? placeNow() : { k: R.cuts[i], f: 0 };
+  R.p.t = Date.now(); save(); sync.soon();
+}
+function askStop() {
+  if ($("#ask")) return $("#ask").remove();
+  document.body.insertAdjacentHTML("beforeend", `<div id="ask" role="dialog" aria-label="Stop this book"><p>Stop <b>${esc(R.s.title)}</b>? The next book in the list will open. You can pick this one up again from History.</p>
+    <div><button class="btn" data-stop="stopped">Not for me</button><button class="btn" data-stop="before">Already read it</button><button class="linkbtn" data-stop="">Keep reading</button></div></div>`);
 }
 
 // ruler: a clear band at eye level; tap any line to move it there
@@ -317,6 +318,8 @@ function restorePlace() {
   const pl = R.p.place;
   R.settle = Date.now() + 1500;
   if (!pl || pl.k < 0) return;
+  const i = R.cuts.findLastIndex(c => c <= pl.k);
+  if (i !== R.i) showStretch(i);                           // the place is in another stretch of the book
   const sec = $(`[data-sec="${pl.k}"]`);
   if (!sec) return;
   const go = () => { const r = sec.getBoundingClientRect(); scrollTo(0, Math.max(0, scrollY + r.top + r.height * pl.f - rulerTopPx() - 2)); };
@@ -328,39 +331,32 @@ function restorePlace() {
 function renderSettings() {
   const st = S.settings;
   const sw = k => `<button class="switch ${st[k] ? "on" : ""}" data-toggle="${k}" aria-label="${k}"></button>`;
-  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/library" aria-label="Back">${I.back}</a><div class="mid"></div></div></div>
+  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/" aria-label="Back">${I.back}</a><div class="mid"></div></div></div>
   <div class="col set">
     <h2>Settings</h2>
     <h3>Reading</h3>
     <div class="row"><label>Text size<small>${st.fs}px</small></label><div class="seg"><button data-fs="-1">A−</button><button data-fs="1">A+</button></div></div>
     <div class="row"><label>Keep the screen on while reading</label>${sw("awake")}</div>
     <p class="preview">The old captain gave a wan smile and pointed at the quay.</p>
-    <h3>Phone and laptop</h3>
-    <p class="note">What you've finished, what you've passed on and where you are in a story follow you on every device
-      automatically.</p>
   </div>`;
 }
 
 // ───────── one click handler ─────────
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-act],[data-toggle],[data-fs],[data-finish],[data-away],[data-add],[data-drop]");
+  const t = e.target.closest("[data-act],[data-toggle],[data-fs],[data-go],[data-stop],[data-reopen]");
   if (!t) return;
   const d = t.dataset, st = S.settings;
-  const book = id => SHELF.find(s => s.id === id);
-  if (d.finish) { markDone(book(d.finish), true); return rerender(); }
-  if (d.away) { putOff(book(d.away)); return rerender(); }
-  if (d.add) { if (!full()) keep(book(d.add)); return rerender(); }
-  if (d.drop) {                                           // disliked: off the device for good, not in History
-    const b = book(d.drop);
-    if (confirm(`Delete "${b.title}"? It won't come back.`)) markDone(b, false);
-    return rerender();
-  }
+  if (d.go) return goStretch(+d.go);
+  if (d.reopen) { reopen(d.reopen); location.hash = "#/"; return; }
+  if ("stop" in d) { $("#ask")?.remove(); if (d.stop && R) { closeBook(R.s, d.stop); route(); } return; }
   if (d.toggle) { st[d.toggle] = !st[d.toggle]; save(); applySettings(); return renderSettings(); }
   if (d.fs) { st.fs = Math.min(26, Math.max(15, st.fs + +d.fs)); save(); applySettings(); return renderSettings(); }
   switch (d.act) {
-    case "done": markDone(R.s, true); location.hash = "#/library"; return;
+    case "ask": return askStop();
+    case "done": closeBook(R.s, "read"); route(); return;
   }
 });
+for (const k of ["books", "later", "lastLong", "current"]) delete S[k];  // left over from the library and the swipe deck
 applySettings();
 navigator.storage?.persist?.().catch(() => {});
 Promise.race([sync.pull().catch(() => {}), new Promise(r => setTimeout(r, 4000))]).finally(route);
@@ -403,4 +399,4 @@ document.addEventListener("selectionchange", () => {
 });
 document.addEventListener("pointerdown", e => { if (!e.target.closest("#dict")) closeDict(); });
 addEventListener("scroll", closeDict, { passive: true });
-addEventListener("hashchange", closeDict);
+addEventListener("hashchange", () => { closeDict(); $("#ask")?.remove(); });
