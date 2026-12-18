@@ -3553,6 +3553,35 @@
    "summary": "A young girl named Ollie spends her days playing outdoors, running errands, and visiting the beach with her friends along the windy coast. When a fierce storm and a midnight shipwreck disrupt the quiet village, the children are drawn into dramatic local rescues. The tale offers a cozy, nostalgic glimpse into coastal childhood.",
    "summary_from": "Gemini",
    "genre": "Children's Adventure"
+  },
+  "8126c5d40a04": {
+   "key": "gutenberg/13094",
+   "title": "Heart of the West [Annotated]",
+   "author": "O. Henry",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/13094",
+   "date": "2026-12-18",
+   "words": 81171,
+   "ease": 72.1,
+   "rare": 0.0288,
+   "cut": "checks",
+   "why": "too many rare words (2.9 in 100)"
+  },
+  "9799c1174ea4": {
+   "key": "gutenberg/33834",
+   "title": "Air Service Boys Over the Rhine",
+   "author": "Charles Amory Beach",
+   "source": "Project Gutenberg",
+   "url": "https://www.gutenberg.org/ebooks/33834",
+   "date": "2026-12-18",
+   "words": 44623,
+   "ease": 77.8,
+   "rare": 0.0054,
+   "cut": "",
+   "shown": "2026-12-18",
+   "summary": "Two young American aviators serving with the Lafayette Escadrille in France await orders and mail at their airfield. Amidst the dangers of night bombing raids and aerial combat, one of the pilots receives exciting news about his father's impending arrival and the entry of the United States into the war.",
+   "summary_from": "Gemini",
+   "genre": "Adventure"
   }
  }
 }
