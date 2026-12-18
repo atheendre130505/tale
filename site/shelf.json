@@ -9,6 +9,20 @@
    "pages": 79
   },
   {
+   "id": "3a2b88492286",
+   "title": "Master and Man",
+   "year": 1895,
+   "minutes": 80,
+   "pages": 64
+  },
+  {
+   "id": "ba9acbb19d8b",
+   "title": "Father Sergius",
+   "year": 1911,
+   "minutes": 73,
+   "pages": 59
+  },
+  {
    "id": "e98501862dd4",
    "title": "How Much Land Does a Man Need?",
    "year": 1886,
@@ -16,11 +30,11 @@
    "pages": 20
   },
   {
-   "id": "3a2b88492286",
-   "title": "Master and Man",
-   "year": 1895,
-   "minutes": 80,
-   "pages": 64
+   "id": "88ed827fd447",
+   "title": "The Kreutzer Sonata",
+   "year": 1889,
+   "minutes": 130,
+   "pages": 104
   },
   {
    "id": "0cccfbc3575d",
@@ -37,32 +51,18 @@
    "pages": 114
   },
   {
-   "id": "3113035dd1e3",
-   "title": "The Cossacks",
-   "year": 1863,
-   "minutes": 259,
-   "pages": 208
-  },
-  {
-   "id": "88ed827fd447",
-   "title": "The Kreutzer Sonata",
-   "year": 1889,
-   "minutes": 130,
-   "pages": 104
-  },
-  {
-   "id": "ba9acbb19d8b",
-   "title": "Father Sergius",
-   "year": 1911,
-   "minutes": 73,
-   "pages": 59
-  },
-  {
    "id": "6b1d413dbe50",
    "title": "Kholstomir: The History of a Horse",
    "year": 1886,
    "minutes": 64,
    "pages": 51
+  },
+  {
+   "id": "3113035dd1e3",
+   "title": "The Cossacks",
+   "year": 1863,
+   "minutes": 259,
+   "pages": 208
   },
   {
    "id": "78c6ea9a6557",
