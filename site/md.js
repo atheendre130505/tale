@@ -16,14 +16,15 @@
 
   // A hint is shown on the first use of the word in each part of the story (the caller passes one `used` per part), and never when it would say the same thing twice:
   // the hint repeats the word, or the text right after the word already explains it ("deficit (the gap…)").
-  const EXPLAINED = /^\W{0,3}(\(|—|–| - |, (which|meaning|or|i\.e\.|that is)\b|: )/i;
+  const EXPLAINED = /^\W{0,3}(\(|, (meaning|i\.e\.|that is)\b)/i;
   function gloss(html, list, used) {
     for (const g of list) {
       const key = g.word.toLowerCase();
       if (used.has(key)) continue;
       if (g.hint.toLowerCase().includes(key)) { used.add(key); continue; }
-      if ([...used].some(u => u.includes(key) || key.includes(u))) continue;   // overlaps a hinted phrase
-      const re = new RegExp(`(^|[^\\p{L}\\p{N}])(${reEsc(esc(g.word))})(?![\\p{L}\\p{N}])`, "iu");
+      const pad = ` ${key} `;
+      if ([...used].some(u => ` ${u} `.includes(pad) || pad.includes(` ${u} `))) continue;   // part of a hinted phrase
+      const re = new RegExp(`(^|[^\\p{L}\\p{N}])(${reEsc(esc(g.word))})(?![\\p{L}\\p{N}])`, g.name ? "u" : "iu");   // a name only with its capital
       let done = false;
       html = eachText(html, t => {
         if (done) return t;

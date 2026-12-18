@@ -563,7 +563,415 @@
   {
    "word": "burkas",
    "hint": "felt cloaks"
+  },
+  {
+   "word": "rentrer",
+   "hint": "to return"
+  },
+  {
+   "word": "capitle",
+   "hint": "death penalty"
+  },
+  {
+   "word": "hillsmen",
+   "hint": "mountain dwellers"
+  },
+  {
+   "word": "kotkildy",
+   "hint": "hello"
+  },
+  {
+   "word": "saddlecloth",
+   "hint": "saddle covering"
+  },
+  {
+   "word": "illyah",
+   "hint": "god"
+  },
+  {
+   "word": "bulug",
+   "hint": "friend"
+  },
+  {
+   "word": "messmates",
+   "hint": "fellow soldiers"
+  },
+  {
+   "word": "stammeringly",
+   "hint": "with hesitation"
+  },
+  {
+   "word": "closefisted",
+   "hint": "stingy"
+  },
+  {
+   "word": "unstitching",
+   "hint": "ripping seams"
+  },
+  {
+   "word": "stoppering",
+   "hint": "plugging"
+  },
+  {
+   "word": "tchut",
+   "hint": "bird sound"
+  },
+  {
+   "word": "laved",
+   "hint": "washed"
+  },
+  {
+   "word": "rataty",
+   "hint": "rhythmic sound"
+  },
+  {
+   "word": "tulumbas",
+   "hint": "kettledrum"
+  },
+  {
+   "word": "cloudlet",
+   "hint": "small cloud"
+  },
+  {
+   "word": "lyakha",
+   "hint": "god"
+  },
+  {
+   "word": "hallooing",
+   "hint": "shouting loudly"
+  },
+  {
+   "word": "abash",
+   "hint": "embarrass"
+  },
+  {
+   "word": "hillsman",
+   "hint": "mountain dweller"
+  },
+  {
+   "word": "superfluously",
+   "hint": "unnecessarily"
+  },
+  {
+   "word": "recrossing",
+   "hint": "crossing again"
+  },
+  {
+   "word": "overdriving",
+   "hint": "driving too hard"
+  },
+  {
+   "word": "pasterns",
+   "hint": "horse foot part"
+  },
+  {
+   "word": "neighed",
+   "hint": "horse cry"
+  },
+  {
+   "word": "orthographical",
+   "hint": "spelling"
+  },
+  {
+   "word": "stolidly",
+   "hint": "impassively"
+  },
+  {
+   "word": "accordant",
+   "hint": "in agreement"
+  },
+  {
+   "word": "jingled",
+   "hint": "clinked"
+  },
+  {
+   "word": "insensate",
+   "hint": "foolish"
+  },
+  {
+   "word": "tremulously",
+   "hint": "shakingly"
+  },
+  {
+   "word": "evincing",
+   "hint": "showing"
+  },
+  {
+   "word": "transfixing",
+   "hint": "piercing"
+  },
+  {
+   "word": "dites",
+   "hint": "say"
+  },
+  {
+   "word": "vient",
+   "hint": "comes"
+  },
+  {
+   "word": "plunderer",
+   "hint": "thief"
+  },
+  {
+   "word": "noiselessly",
+   "hint": "silently"
+  },
+  {
+   "word": "stubbly",
+   "hint": "rough"
+  },
+  {
+   "word": "swaggered",
+   "hint": "walked proudly"
+  },
+  {
+   "word": "waxen",
+   "hint": "pale"
+  },
+  {
+   "word": "ayda",
+   "hint": "go"
+  },
+  {
+   "word": "submissively",
+   "hint": "obediently"
+  },
+  {
+   "word": "aquiline",
+   "hint": "hooked nose"
+  },
+  {
+   "word": "seraglio",
+   "hint": "harem"
+  },
+  {
+   "word": "turbaned",
+   "hint": "wearing turban"
+  },
+  {
+   "word": "adjutants",
+   "hint": "military aides"
+  },
+  {
+   "word": "paroxysm",
+   "hint": "sudden outburst"
+  },
+  {
+   "word": "girded",
+   "hint": "belted"
+  },
+  {
+   "word": "spurted",
+   "hint": "gushed"
+  },
+  {
+   "word": "tranquilized",
+   "hint": "calmed"
+  },
+  {
+   "word": "haughtily",
+   "hint": "arrogantly"
+  },
+  {
+   "word": "red-liveried",
+   "hint": "wearing red"
+  },
+  {
+   "word": "cutthroats",
+   "hint": "murderers"
+  },
+  {
+   "word": "hobbles",
+   "hint": "leg restraints"
+  },
+  {
+   "word": "deth",
+   "hint": "death"
+  },
+  {
+   "word": "honeycombs",
+   "hint": "beeswax structure"
+  },
+  {
+   "word": "samovar",
+   "hint": "tea urn"
+  },
+  {
+   "word": "mollified",
+   "hint": "soothed"
+  },
+  {
+   "word": "hewed",
+   "hint": "cut"
+  },
+  {
+   "word": "entrenchments",
+   "hint": "defensive ditches"
+  },
+  {
+   "word": "vexation",
+   "hint": "annoyance"
+  },
+  {
+   "word": "resounded",
+   "hint": "echoed"
+  },
+  {
+   "word": "penknife",
+   "hint": "small blade"
+  },
+  {
+   "word": "tremulous",
+   "hint": "shaky"
+  },
+  {
+   "word": "obstinately",
+   "hint": "stubbornly"
+  },
+  {
+   "word": "senselessly",
+   "hint": "foolishly"
+  },
+  {
+   "word": "noncommissioned",
+   "hint": "rank below officer"
+  },
+  {
+   "word": "avoir",
+   "hint": "to have"
+  },
+  {
+   "word": "forelegs",
+   "hint": "front legs"
+  },
+  {
+   "word": "sinewy",
+   "hint": "muscular"
+  },
+  {
+   "word": "liveliest",
+   "hint": "most active"
+  },
+  {
+   "word": "illya",
+   "hint": "god"
+  },
+  {
+   "word": "saddlebags",
+   "hint": "storage pouches"
+  },
+  {
+   "word": "perspiring",
+   "hint": "sweating"
+  },
+  {
+   "word": "kerchief",
+   "hint": "head cloth"
+  },
+  {
+   "word": "ostentatiously",
+   "hint": "showily"
+  },
+  {
+   "word": "contemptuously",
+   "hint": "scornfully"
+  },
+  {
+   "word": "entrenchment",
+   "hint": "defensive ditch"
+  },
+  {
+   "word": "perplexity",
+   "hint": "confusion"
+  },
+  {
+   "word": "steeds",
+   "hint": "horses"
+  },
+  {
+   "word": "reentered",
+   "hint": "entered again"
+  },
+  {
+   "word": "wearied",
+   "hint": "tired"
+  },
+  {
+   "word": "noonday",
+   "hint": "midday"
+  },
+  {
+   "word": "reproached",
+   "hint": "blamed"
+  },
+  {
+   "word": "bamboozle",
+   "hint": "deceive"
+  },
+  {
+   "word": "bureaux",
+   "hint": "chests of drawers"
+  },
+  {
+   "word": "crackled",
+   "hint": "popped"
+  },
+  {
+   "word": "swarthy",
+   "hint": "dark-skinned"
+  },
+  {
+   "word": "scald",
+   "hint": "burn with liquid"
+  },
+  {
+   "word": "fowls",
+   "hint": "birds"
+  },
+  {
+   "word": "hairpins",
+   "hint": "hair fasteners"
+  },
+  {
+   "word": "congealed",
+   "hint": "clotted"
+  },
+  {
+   "word": "faut",
+   "hint": "must"
+  },
+  {
+   "word": "jolting",
+   "hint": "bumping"
+  },
+  {
+   "word": "hoofs",
+   "hint": "animal feet"
+  },
+  {
+   "word": "profligacy",
+   "hint": "immorality"
+  },
+  {
+   "word": "farsighted",
+   "hint": "sees far"
+  },
+  {
+   "word": "mown",
+   "hint": "cut down"
+  },
+  {
+   "word": "quarrelled",
+   "hint": "argued"
+  },
+  {
+   "word": "lave",
+   "hint": "wash"
+  },
+  {
+   "word": "nightingales",
+   "hint": "singing birds"
   }
  ],
- "defined": 1
+ "defined": 2
 }

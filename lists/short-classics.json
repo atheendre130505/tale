@@ -1,0 +1,7 @@
+{
+ "name": "Short classics",
+ "books": [
+  {"title": "The Yellow Wallpaper", "author": "Charlotte Perkins Gilman", "year": 1892, "gutenberg": 1952},
+  {"title": "Heart of Darkness", "author": "Joseph Conrad", "year": 1899, "se": "joseph-conrad/short-fiction#heart-of-darkness"}
+ ]
+}

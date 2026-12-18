@@ -1,9 +1,10 @@
 """Tale: builds a hand-picked list of books (lists/<name>.json) into the site. Nothing is filtered or rated.
 
-Run:   python pipeline/build.py tolstoy      builds what's missing; run it again if Gemini stopped part-way
+Run:   python pipeline/build.py tolstoy      makes it the list Tale opens on, and builds what's missing; run it again if Gemini stopped part-way
 Keys:  GEMINI_API_KEY (and/or GROQ_API_KEY), in the environment or in .env, for the Word Wise meanings only
 
 Writes site/shelf.json (the list, in reading order) and site/stories/<id>.json (each book's text and meanings).
+Books over MAX_PAGES are skipped. A paused list's books stay in site/stories, ready for when it's picked up again.
 """
 import hashlib
 import json
@@ -22,10 +23,11 @@ if _env.exists():
 
 from sources import gutenberg, standard_ebooks  # noqa: E402
 from standard_ebooks import to_sections, words  # noqa: E402
-from wordwise import CHUNK, define  # noqa: E402
+from wordwise import CHUNK, V, define  # noqa: E402
 
 SHELF = ROOT / "site" / "shelf.json"
 STORIES = ROOT / "site" / "stories"
+MAX_PAGES = 250                         # longer books stay in the list file but out of Tale, for now (18 Dec 2026)
 WPM = 240                               # silent reading speed for fiction
 
 
@@ -62,22 +64,24 @@ def main():
             d = json.loads(path.read_text("utf-8"))
         else:
             blocks = standard_ebooks(b["se"]) if "se" in b else gutenberg(b["gutenberg"], b.get("drop", 0), b.get("first", ""))
-            d = {"sections": to_sections(blocks), "glossary": [], "defined": 0}
-            write(path, d)
+            d = {"sections": to_sections(blocks), "glossary": [], "defined": 0, "v": V}
         n = sum(words(s) for s in d["sections"])
-        cards.append({"id": sid, "title": b["title"], "year": b["year"], "minutes": max(1, round(n / WPM)), "pages": max(1, round(n / 300))})
-        todo.append((b["title"], path, d))
+        if n / 300 > MAX_PAGES:
+            print(f"{n:7} words  {b['title']}: over {MAX_PAGES} pages, left out", flush=True)
+            continue
+        if d.get("v") != V:                                      # meanings made by an older version: add to them
+            d.update(defined=0, v=V)
+        write(path, d)
+        author = b.get("author", lst["name"])
+        cards.append({"id": sid, "title": b["title"], "author": author, "year": b["year"], "minutes": max(1, round(n / WPM)), "pages": max(1, round(n / 300))})
+        todo.append((b["title"], author, path, d))
         print(f"{n:7} words  {b['title']}", flush=True)
     write(SHELF, {"name": lst["name"], "stories": cards})
-    keep = {c["id"] for c in cards}
-    for f in STORIES.glob("*.json"):
-        if f.stem not in keep:
-            f.unlink()
-    for title, path, d in todo:
+    for title, author, path, d in todo:
         parts = list(chunks(d["sections"]))
         while d["defined"] < len(parts):                         # saved after each stretch: a stopped run loses nothing
             try:
-                new = define(parts[d["defined"]], title, lst["name"], {g["word"] for g in d["glossary"]})
+                new = define(parts[d["defined"]], title, author, {g["word"].lower() for g in d["glossary"]})
             except (RuntimeError, ValueError) as e:
                 sys.exit(f"stopped at {title}, part {d['defined'] + 1} of {len(parts)}: {str(e)[:160]}")
             d["glossary"] += new

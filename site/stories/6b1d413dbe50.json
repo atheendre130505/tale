@@ -51,6 +51,423 @@
   "That evening the herd passed by the hill; and those who were on the left wing saw a red object below them, and around it some dogs busily romping, and crows and hawks flying over it. One dog, with his paws on the carcass, and shaking his head, was growling over what he was tearing with his teeth. The brown filly stopped, lifted her head and neck, and long sniffed the air. It took force to drive her away.\n\nAt sunrise, in a ravine of the ancient forest, in the bottom of an overgrown glade, some wolf-whelps were beside themselves with joy. There were five of them⁠—four about of a size, and one little one with a head bigger than his body. A lean, hairless she-wolf, her belly with hanging dugs almost touching the ground, crept out of the bushes, and sat down in front of the wolves. The wolves sat in a semicircle in front of her. She went to the smallest, and lowering her stumpy tail, and bending her nose to the ground, made a few convulsive motions, and opening her jaws filled with teeth she struggled, and disgorged a great piece of horseflesh.\n\nThe larger whelps made a movement to seize it; but she restrained them with a threatening growl, and let the little one have it all. The little one, as though in anger, seized the morsel, hiding it under him, and began to devour it. Then the she-wolf disgorged for the second, and the third, and in the same way for all five, and finally lay down in front of them to rest.\n\nAt the end of a week there lay behind the brick barn only the great skull, and two shoulder-blades; all the rest had disappeared. In the summer a muzhik who gathered up the bones carried off also the skull and shoulder-blades, and put them to use.",
   "The dead body of Sierpukhovskoï who had been about in the world, and had eaten and drunken, was buried long after. Neither his skin nor his flesh nor his bones were of any use.\n\nAnd just as his dead body, which had been about in the world, had been a great burden to others for twenty years, so the disposal of this body became only an additional charge upon men. Long it had been useless to everyone, long it had been only a burden. But still the dead who bury their dead found it expedient to dress this soon-to-be-decaying, swollen body, in a fine uniform, in fine boots; to place it in a fine new coffin, with new tassels on the four corners; then to place this new coffin in another, made of lead, and carry it to Moscow; and there to dig up the bones of people long buried, and then to lay away this malodorous body devoured by worms, in its new uniform and polished boots, and to cover the whole with earth."
  ],
- "glossary": [],
- "defined": 0
+ "glossary": [
+  {
+   "word": "execrations",
+   "hint": "curses"
+  },
+  {
+   "word": "grain-bestrewed",
+   "hint": "covered with food"
+  },
+  {
+   "word": "subserved",
+   "hint": "helped"
+  },
+  {
+   "word": "gambrels",
+   "hint": "horse legs"
+  },
+  {
+   "word": "unpleasantnesses",
+   "hint": "troubles"
+  },
+  {
+   "word": "variated",
+   "hint": "marked"
+  },
+  {
+   "word": "cicatrice",
+   "hint": "a scar"
+  },
+  {
+   "word": "houghs",
+   "hint": "lower joints"
+  },
+  {
+   "word": "variegatedness",
+   "hint": "multi-color"
+  },
+  {
+   "word": "hinnying",
+   "hint": "neighing"
+  },
+  {
+   "word": "gambolled",
+   "hint": "frolicked"
+  },
+  {
+   "word": "caracole",
+   "hint": "a gait"
+  },
+  {
+   "word": "telega",
+   "hint": "a cart"
+  },
+  {
+   "word": "unsaddle",
+   "hint": "remove gear"
+  },
+  {
+   "word": "hostlers",
+   "hint": "stable workers"
+  },
+  {
+   "word": "cumbered",
+   "hint": "burdened"
+  },
+  {
+   "word": "thills",
+   "hint": "shafts"
+  },
+  {
+   "word": "droshkies",
+   "hint": "open carriages"
+  },
+  {
+   "word": "droshky",
+   "hint": "a carriage"
+  },
+  {
+   "word": "muzhiks",
+   "hint": "peasants"
+  },
+  {
+   "word": "currycomb",
+   "hint": "a metal brush"
+  },
+  {
+   "word": "pomaded",
+   "hint": "perfumed"
+  },
+  {
+   "word": "wifehood",
+   "hint": "marriage status"
+  },
+  {
+   "word": "mettlesome",
+   "hint": "spirited"
+  },
+  {
+   "word": "lowbred",
+   "hint": "common"
+  },
+  {
+   "word": "muzhik",
+   "hint": "a peasant"
+  },
+  {
+   "word": "unharnessed",
+   "hint": "untied"
+  },
+  {
+   "word": "unconcernedly",
+   "hint": "carelessly"
+  },
+  {
+   "word": "whinnied",
+   "hint": "neighed"
+  },
+  {
+   "word": "guilelessness",
+   "hint": "innocence"
+  },
+  {
+   "word": "knout",
+   "hint": "a whip"
+  },
+  {
+   "word": "sullenness",
+   "hint": "glumness"
+  },
+  {
+   "word": "cogitating",
+   "hint": "thinking"
+  },
+  {
+   "word": "distending",
+   "hint": "swelling"
+  },
+  {
+   "word": "turquoises",
+   "hint": "blue gems"
+  },
+  {
+   "word": "ebullition",
+   "hint": "an outburst"
+  },
+  {
+   "word": "oriflamme",
+   "hint": "a banner"
+  },
+  {
+   "word": "bringen",
+   "hint": "bring"
+  },
+  {
+   "word": "disport",
+   "hint": "play"
+  },
+  {
+   "word": "fuddled",
+   "hint": "intoxicated"
+  },
+  {
+   "word": "gambolling",
+   "hint": "jumping about"
+  },
+  {
+   "word": "ribaldry",
+   "hint": "crude talk"
+  },
+  {
+   "word": "drowse",
+   "hint": "doze"
+  },
+  {
+   "word": "neighed",
+   "hint": "whinnied"
+  },
+  {
+   "word": "arrogated",
+   "hint": "claimed"
+  },
+  {
+   "word": "hostler",
+   "hint": "stableman"
+  },
+  {
+   "word": "gatepost",
+   "hint": "a doorpost"
+  },
+  {
+   "word": "frolicsome",
+   "hint": "playful"
+  },
+  {
+   "word": "soubrette",
+   "hint": "an actress"
+  },
+  {
+   "word": "brocaded",
+   "hint": "embroidered"
+  },
+  {
+   "word": "contrariness",
+   "hint": "stubbornness"
+  },
+  {
+   "word": "versts",
+   "hint": "distance units"
+  },
+  {
+   "word": "coquettishly",
+   "hint": "flirtatiously"
+  },
+  {
+   "word": "miry",
+   "hint": "muddy"
+  },
+  {
+   "word": "untrodden",
+   "hint": "unwalked on"
+  },
+  {
+   "word": "disquieted",
+   "hint": "disturbed"
+  },
+  {
+   "word": "whinnying",
+   "hint": "neighing"
+  },
+  {
+   "word": "ploughshare",
+   "hint": "farm blade"
+  },
+  {
+   "word": "tinkled",
+   "hint": "made sounds"
+  },
+  {
+   "word": "inconstancy",
+   "hint": "fickleness"
+  },
+  {
+   "word": "wantonness",
+   "hint": "playfulness"
+  },
+  {
+   "word": "sidewise",
+   "hint": "sideways"
+  },
+  {
+   "word": "importunate",
+   "hint": "annoying"
+  },
+  {
+   "word": "austerely",
+   "hint": "sternly"
+  },
+  {
+   "word": "vouchsafed",
+   "hint": "granted"
+  },
+  {
+   "word": "presentiment",
+   "hint": "a hunch"
+  },
+  {
+   "word": "fetlock",
+   "hint": "leg hair"
+  },
+  {
+   "word": "clucks",
+   "hint": "makes sounds"
+  },
+  {
+   "word": "bunted",
+   "hint": "pushed gently"
+  },
+  {
+   "word": "chid",
+   "hint": "scolded"
+  },
+  {
+   "word": "verdure",
+   "hint": "greenery"
+  },
+  {
+   "word": "shako",
+   "hint": "a military hat"
+  },
+  {
+   "word": "horseflesh",
+   "hint": "horse meat"
+  },
+  {
+   "word": "lineaments",
+   "hint": "facial features"
+  },
+  {
+   "word": "disgorged",
+   "hint": "vomited"
+  },
+  {
+   "word": "heartlessness",
+   "hint": "cruelty"
+  },
+  {
+   "word": "wolf-whelps",
+   "hint": "wolf pups"
+  },
+  {
+   "word": "whelps",
+   "hint": "young pups"
+  },
+  {
+   "word": "abatements",
+   "hint": "price cuts"
+  },
+  {
+   "word": "latticed",
+   "hint": "gridded"
+  },
+  {
+   "word": "forelock",
+   "hint": "head hair"
+  },
+  {
+   "word": "decrepitude",
+   "hint": "frailty"
+  },
+  {
+   "word": "rascally",
+   "hint": "dishonest"
+  },
+  {
+   "word": "piteous",
+   "hint": "sad"
+  },
+  {
+   "word": "herbage",
+   "hint": "grass"
+  },
+  {
+   "word": "malodorous",
+   "hint": "stinky"
+  },
+  {
+   "word": "urbanity",
+   "hint": "courtesy"
+  },
+  {
+   "word": "equerry",
+   "hint": "stable officer"
+  },
+  {
+   "word": "indulgently",
+   "hint": "tolerantly"
+  },
+  {
+   "word": "jests",
+   "hint": "jokes"
+  },
+  {
+   "word": "dapple-gray",
+   "hint": "spotted gray"
+  },
+  {
+   "word": "gelded",
+   "hint": "castrated"
+  },
+  {
+   "word": "samovar",
+   "hint": "tea urn"
+  },
+  {
+   "word": "inclining",
+   "hint": "slanting"
+  },
+  {
+   "word": "sundered",
+   "hint": "separated"
+  },
+  {
+   "word": "unendurable",
+   "hint": "intolerable"
+  },
+  {
+   "word": "piebald",
+   "hint": "spotty"
+  },
+  {
+   "word": "foreleg",
+   "hint": "front leg"
+  },
+  {
+   "word": "intonations",
+   "hint": "speech tones"
+  },
+  {
+   "word": "scornfully",
+   "hint": "disdainfully"
+  },
+  {
+   "word": "purulent",
+   "hint": "pus-filled"
+  },
+  {
+   "word": "itched",
+   "hint": "was itchy"
+  },
+  {
+   "word": "neighing",
+   "hint": "whinnying"
+  },
+  {
+   "word": "oaken",
+   "hint": "made of oak"
+  }
+ ],
+ "defined": 1
 }

@@ -226,7 +226,7 @@ function showStretch(i) {
       <button class="linkbtn" data-act="ask">Stop this book</button><a class="linkbtn" href="#/history">History</a>
       <a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>
     <article class="story">
-      ${i === 0 ? `<h1>${esc(s.title)}</h1><div class="meta">${[LIST, s.year, meta(s)].filter(Boolean).map(x => esc(String(x))).join(" · ")}</div>`
+      ${i === 0 ? `<h1>${esc(s.title)}</h1><div class="meta">${[s.author || LIST, s.year, meta(s)].filter(Boolean).map(x => esc(String(x))).join(" · ")}</div>`
         : `<button class="linkbtn earlier" data-go="${i - 1}">Earlier chapters</button>`}
       <div id="thread">${part.map((b, j) => `<section class="sec${from + j === 0 ? " first" : ""}" data-sec="${from + j}">${
         md(b, { gloss: gl.filter(g => low[j].includes(g.word.toLowerCase())), used: (used[j >> 2] ||= new Set()) })}</section>`).join("")}</div>
@@ -238,7 +238,31 @@ function showStretch(i) {
   const firstP = $(".sec p:not(:has(> b:only-child))");
   rulerH = firstP ? parseFloat(getComputedStyle(firstP).lineHeight) : S.settings.fs * 1.7;
   setRulerTop();
+  spaceHints();
+  document.fonts?.ready.then(() => R && spaceHints());
 }
+// Hints float above their words, so two close together would print over each other: slide them apart, and where there
+// still isn't room, show only the first.
+const pen = document.createElement("canvas").getContext("2d");
+function spaceHints() {
+  const all = [...document.querySelectorAll("#thread x-w")];
+  if (!all.length) return;
+  const cs = getComputedStyle(all[0], "::before"), GAP = 7;
+  pen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const box = $("#thread").getBoundingClientRect();
+  const at = all.map(el => { const r = el.getClientRects()[0], w = pen.measureText(el.dataset.h).width; return { el, w, y: r.top, x: r.left + r.width / 2 - w / 2, slack: Math.max(0, (w + r.width) / 2 - 8) }; });
+  let prev = null;
+  for (const h of at) {
+    const home = h.x, left = prev && Math.abs(prev.y - h.y) < 6 ? prev.x + prev.w + GAP : box.left - 8;
+    h.x = Math.max(left, Math.min(h.x, box.right + 8 - h.w));
+    if (h.x < left || Math.abs(h.x - home) > h.slack) { h.off = true; h.dx = 0; continue; }
+    h.dx = h.x - home; prev = h;
+  }
+  for (const h of at) { h.el.classList.toggle("off", !!h.off); h.el.style.setProperty("--dx", `${h.dx.toFixed(1)}px`); }
+}
+let spaceT;
+addEventListener("resize", () => { clearTimeout(spaceT); spaceT = setTimeout(() => R && spaceHints(), 150); });
+
 function goStretch(i) {
   const back = i < R.i;
   showStretch(i);
