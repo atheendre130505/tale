@@ -4394,8 +4394,610 @@
   {
    "word": "ornaments",
    "hint": "jewels"
+  },
+  {
+   "word": "Intended",
+   "hint": "fiancee",
+   "name": true
+  },
+  {
+   "word": "lie up",
+   "hint": "anchor"
+  },
+  {
+   "word": "beside the mark",
+   "hint": "irrelevant"
+  },
+  {
+   "word": "take to pieces",
+   "hint": "dismantle"
+  },
+  {
+   "word": "get on with",
+   "hint": "tolerate"
+  },
+  {
+   "word": "at last",
+   "hint": "finally"
+  },
+  {
+   "word": "bear upon",
+   "hint": "concern"
+  },
+  {
+   "word": "in the dark",
+   "hint": "unaware"
+  },
+  {
+   "word": "too late",
+   "hint": "belated"
+  },
+  {
+   "word": "take care",
+   "hint": "beware"
+  },
+  {
+   "word": "catch of the breath",
+   "hint": "gasp"
+  },
+  {
+   "word": "inappreciable",
+   "hint": "tiny"
+  },
+  {
+   "word": "translucently",
+   "hint": "clearly"
+  },
+  {
+   "word": "flauntings",
+   "hint": "showy displays"
+  },
+  {
+   "word": "bedraped",
+   "hint": "draped"
+  },
+  {
+   "word": "soughing",
+   "hint": "sighing"
+  },
+  {
+   "word": "abominate",
+   "hint": "detest"
+  },
+  {
+   "word": "contemptibly",
+   "hint": "despicably"
+  },
+  {
+   "word": "inextinguishable",
+   "hint": "unquenchable"
+  },
+  {
+   "word": "denominate",
+   "hint": "name"
+  },
+  {
+   "word": "suavely",
+   "hint": "smoothly"
+  },
+  {
+   "word": "tremulously",
+   "hint": "tremblingly"
+  },
+  {
+   "word": "tottered",
+   "hint": "staggered"
+  },
+  {
+   "word": "fixity",
+   "hint": "steadiness"
+  },
+  {
+   "word": "illumined",
+   "hint": "lit"
+  },
+  {
+   "word": "scrapheap",
+   "hint": "junk"
+  },
+  {
+   "word": "unsteadily",
+   "hint": "shakily"
+  },
+  {
+   "word": "guileless",
+   "hint": "innocent"
+  },
+  {
+   "word": "spanners",
+   "hint": "wrenches"
+  },
+  {
+   "word": "mournfully",
+   "hint": "sorrowfully"
+  },
+  {
+   "word": "filch",
+   "hint": "steal"
+  },
+  {
+   "word": "decorous",
+   "hint": "proper"
+  },
+  {
+   "word": "certitude",
+   "hint": "certainty"
+  },
+  {
+   "word": "voraciously",
+   "hint": "greedily"
+  },
+  {
+   "word": "unexpressed",
+   "hint": "spoken"
+  },
+  {
+   "word": "assented",
+   "hint": "agreed"
+  },
+  {
+   "word": "bedecked",
+   "hint": "adorned"
+  },
+  {
+   "word": "unexciting",
+   "hint": "dull"
+  },
+  {
+   "word": "bristly",
+   "hint": "rough"
+  },
+  {
+   "word": "trespassed",
+   "hint": "intruded"
+  },
+  {
+   "word": "eyeglass",
+   "hint": "monocle"
+  },
+  {
+   "word": "evanescence",
+   "hint": "fading"
+  },
+  {
+   "word": "resenting",
+   "hint": "disliking"
+  },
+  {
+   "word": "nobly",
+   "hint": "grandly"
+  },
+  {
+   "word": "playthings",
+   "hint": "toys"
+  },
+  {
+   "word": "circuitous",
+   "hint": "indirect"
+  },
+  {
+   "word": "candour",
+   "hint": "honesty"
+  },
+  {
+   "word": "memoranda",
+   "hint": "notes"
+  },
+  {
+   "word": "girlish",
+   "hint": "childish"
+  },
+  {
+   "word": "incalculable",
+   "hint": "immense"
+  },
+  {
+   "word": "tempestuous",
+   "hint": "stormy"
+  },
+  {
+   "word": "transfixed",
+   "hint": "frozen"
+  },
+  {
+   "word": "pronouncement",
+   "hint": "declaration"
+  },
+  {
+   "word": "thereupon",
+   "hint": "then"
+  },
+  {
+   "word": "ashy",
+   "hint": "pale"
+  },
+  {
+   "word": "truthfulness",
+   "hint": "honesty"
+  },
+  {
+   "word": "shuddering",
+   "hint": "trembling"
+  },
+  {
+   "word": "shoestring",
+   "hint": "lace"
+  },
+  {
+   "word": "forthwith",
+   "hint": "immediately"
+  },
+  {
+   "word": "underfoot",
+   "hint": "below"
+  },
+  {
+   "word": "tepid",
+   "hint": "warm"
+  },
+  {
+   "word": "insolent",
+   "hint": "impertinent"
+  },
+  {
+   "word": "wring",
+   "hint": "twist"
+  },
+  {
+   "word": "precipice",
+   "hint": "cliff"
+  },
+  {
+   "word": "gold-rimmed",
+   "hint": "golden"
+  },
+  {
+   "word": "glassy",
+   "hint": "shiny"
+  },
+  {
+   "word": "visage",
+   "hint": "face"
+  },
+  {
+   "word": "pauper",
+   "hint": "poor person"
+  },
+  {
+   "word": "sarcophagus",
+   "hint": "stone coffin"
+  },
+  {
+   "word": "abominable",
+   "hint": "horrible"
+  },
+  {
+   "word": "prying",
+   "hint": "meddling"
+  },
+  {
+   "word": "unexplored",
+   "hint": "unknown"
+  },
+  {
+   "word": "noxious",
+   "hint": "harmful"
+  },
+  {
+   "word": "summing-up",
+   "hint": "summary"
+  },
+  {
+   "word": "organist",
+   "hint": "musician"
+  },
+  {
+   "word": "gulp",
+   "hint": "swallow"
+  },
+  {
+   "word": "scepticism",
+   "hint": "doubt"
+  },
+  {
+   "word": "disapproved",
+   "hint": "objected"
+  },
+  {
+   "word": "inexcusable",
+   "hint": "unforgivable"
+  },
+  {
+   "word": "fulfilment",
+   "hint": "completion"
+  },
+  {
+   "word": "electrified",
+   "hint": "thrilled"
+  },
+  {
+   "word": "impatience",
+   "hint": "restlessness"
+  },
+  {
+   "word": "forerunner",
+   "hint": "precursor"
+  },
+  {
+   "word": "senile",
+   "hint": "aged"
+  },
+  {
+   "word": "extremity",
+   "hint": "crisis"
+  },
+  {
+   "word": "ratchet-drills",
+   "hint": "tools"
+  },
+  {
+   "word": "phantom-bearers",
+   "hint": "carriers"
+  },
+  {
+   "word": "merciless",
+   "hint": "cruel"
+  },
+  {
+   "word": "insatiable",
+   "hint": "greedy"
+  },
+  {
+   "word": "worshippers",
+   "hint": "admirers"
+  },
+  {
+   "word": "deepened",
+   "hint": "darkened"
+  },
+  {
+   "word": "callous",
+   "hint": "unfeeling"
+  },
+  {
+   "word": "gilt",
+   "hint": "golden"
+  },
+  {
+   "word": "plunder",
+   "hint": "loot"
+  },
+  {
+   "word": "lurk",
+   "hint": "hide"
+  },
+  {
+   "word": "wrestled",
+   "hint": "struggled"
+  },
+  {
+   "word": "intruders",
+   "hint": "trespassers"
+  },
+  {
+   "word": "glimmer",
+   "hint": "gleam"
+  },
+  {
+   "word": "cookery",
+   "hint": "food"
+  },
+  {
+   "word": "rehearsing",
+   "hint": "practicing"
+  },
+  {
+   "word": "snuff",
+   "hint": "tobacco"
+  },
+  {
+   "word": "loathing",
+   "hint": "hatred"
+  },
+  {
+   "word": "infer",
+   "hint": "gather"
+  },
+  {
+   "word": "devour",
+   "hint": "consume"
+  },
+  {
+   "word": "handkerchief",
+   "hint": "tissue"
+  },
+  {
+   "word": "craven",
+   "hint": "cowardly"
+  },
+  {
+   "word": "obedient",
+   "hint": "submissive"
+  },
+  {
+   "word": "enlighten",
+   "hint": "inform"
+  },
+  {
+   "word": "accompaniment",
+   "hint": "background"
+  },
+  {
+   "word": "sniffing",
+   "hint": "snorting"
+  },
+  {
+   "word": "affirmation",
+   "hint": "assertion"
+  },
+  {
+   "word": "appalled",
+   "hint": "shocked"
+  },
+  {
+   "word": "straighten",
+   "hint": "unbend"
+  },
+  {
+   "word": "serene",
+   "hint": "calm"
+  },
+  {
+   "word": "adversary",
+   "hint": "opponent"
+  },
+  {
+   "word": "mahogany",
+   "hint": "wooden"
+  },
+  {
+   "word": "hastily",
+   "hint": "quickly"
+  },
+  {
+   "word": "startled",
+   "hint": "surprised"
+  },
+  {
+   "word": "oblivion",
+   "hint": "forgetfulness"
+  },
+  {
+   "word": "invoked",
+   "hint": "called upon"
+  },
+  {
+   "word": "folly",
+   "hint": "foolishness"
+  },
+  {
+   "word": "sheen",
+   "hint": "shine"
+  },
+  {
+   "word": "necessities",
+   "hint": "needs"
+  },
+  {
+   "word": "torment",
+   "hint": "agony"
+  },
+  {
+   "word": "wretched",
+   "hint": "miserable"
+  },
+  {
+   "word": "anguish",
+   "hint": "suffering"
+  },
+  {
+   "word": "triumphant",
+   "hint": "victorious"
+  },
+  {
+   "word": "expansive",
+   "hint": "talkative"
+  },
+  {
+   "word": "ominous",
+   "hint": "threatening"
+  },
+  {
+   "word": "commonplace",
+   "hint": "ordinary"
+  },
+  {
+   "word": "ripple",
+   "hint": "wave"
+  },
+  {
+   "word": "stride",
+   "hint": "step"
+  },
+  {
+   "word": "mourn",
+   "hint": "grieve"
+  },
+  {
+   "word": "riddle",
+   "hint": "mystery"
+  },
+  {
+   "word": "dusk",
+   "hint": "twilight"
+  },
+  {
+   "word": "soothing",
+   "hint": "calming"
+  },
+  {
+   "word": "greasy",
+   "hint": "oily"
+  },
+  {
+   "word": "extremist",
+   "hint": "radical"
+  },
+  {
+   "word": "breadth",
+   "hint": "width"
+  },
+  {
+   "word": "restraining",
+   "hint": "holding back"
+  },
+  {
+   "word": "Director",
+   "hint": "captain",
+   "name": true
+  },
+  {
+   "word": "pulled myself together",
+   "hint": "composed myself"
+  },
+  {
+   "word": "stopped dead short",
+   "hint": "stopped abruptly"
+  },
+  {
+   "word": "sat apart",
+   "hint": "sat separately"
+  },
+  {
+   "word": "mourned",
+   "hint": "grieved"
+  },
+  {
+   "word": "heartbroken",
+   "hint": "devastated"
+  },
+  {
+   "word": "exulting",
+   "hint": "triumphant"
+  },
+  {
+   "word": "weeping",
+   "hint": "crying"
+  },
+  {
+   "word": "meditating",
+   "hint": "contemplating"
+  },
+  {
+   "word": "waterway",
+   "hint": "channel"
   }
  ],
- "defined": 8,
+ "defined": 10,
  "v": 2
 }
