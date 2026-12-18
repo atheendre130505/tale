@@ -145,7 +145,7 @@ async function route() {
     if (view === "settings") return renderSettings();
     await loadShelf();
     if (view === "read") return await renderReader(a);
-    return view === "library" ? renderLibrary() : renderHome();
+    return view === "library" ? renderLibrary() : view === "history" ? renderHistory() : renderHome();
   } catch (e) {
     app.innerHTML = `<div class="col"><div class="empty">Couldn't load the stories.<br><small>${esc(String(e))}</small><br><br><button class="btn" onclick="location.reload()">Try again</button></div></div>`;
   }
@@ -161,20 +161,22 @@ function fresh() {                                         // Discover: not adde
   return left.concat(back);
 }
 const kept = () => SHELF.filter(s => !prog(s)?.done && prog(s)?.t).sort((a, b) => prog(b).t - prog(a).t);
-const finished = () => SHELF.filter(s => prog(s)?.done && prog(s)?.read).sort((a, b) => prog(b).at - prog(a).at);
+const MAX_LIB = 50;                                        // books kept on the device at most
+const full = () => kept().length >= MAX_LIB;
 const tile = (s, where) => `<article class="tile">
     ${where === "discover" ? `<div class="open">` : `<a class="open" href="#/read/${esc(s.id)}">`}${s.genre ? `<div class="genre">${esc(s.genre)}</div>` : ""}<h2>${esc(s.title)}</h2>
       <p>${esc(s.summary)}</p>${where === "discover" ? "</div>" : "</a>"}
     <div class="foot"><span>${meta(s)}</span><span class="acts">${
       where === "discover" ? `<button class="linkbtn" data-away="${esc(s.id)}">${later(s) ? "Remove" : "Not for me"}</button>
-        <button class="btn add" data-add="${esc(s.id)}">Add to library</button>`
-      : where === "library" ? `<button class="linkbtn" data-drop="${esc(s.id)}">Remove</button><button class="linkbtn" data-finish="${esc(s.id)}">Finished</button>
+        ${full() ? `<span class="full">Library full</span>` : `<button class="btn add" data-add="${esc(s.id)}">Add to library</button>`}`
+      : where === "library" ? `<button class="linkbtn" data-drop="${esc(s.id)}">Delete</button><button class="linkbtn" data-finish="${esc(s.id)}">Finished</button>
         <a class="btn add" href="#/read/${esc(s.id)}">Read</a>` : ""}</span></div></article>`;
 function bar(here) {
   const n = kept().length;
   return `<div class="bar"><div class="in"><div class="word">Tale</div>
     <nav class="tabs"><a href="#/" class="${here === "discover" ? "on" : ""}">Discover</a>
-      <a href="#/library" class="${here === "library" ? "on" : ""}">My library${n ? ` · ${n}` : ""}</a></nav>
+      <a href="#/library" class="${here === "library" ? "on" : ""}">My library${n ? ` · ${n}` : ""}</a>
+      <a href="#/history" class="${here === "history" ? "on" : ""}">History</a></nav>
     <div class="mid"></div><a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>`;
 }
 function renderHome() {
@@ -184,13 +186,23 @@ function renderHome() {
       : `<div class="empty">That's every book for now. More arrive each morning.</div>`}</main>`;
 }
 function renderLibrary() {
-  const list = kept(), done = finished();
+  const list = kept();
   app.innerHTML = bar("library") + `<main class="lib">
+    <h3>${list.length} of ${MAX_LIB} books</h3>
     ${list.length ? `<div class="grid">${list.map(s => tile(s, "library")).join("")}</div>`
-      : `<div class="empty">Nothing here yet. Add books from Discover.</div>`}
-    ${done.length ? `<h3>Finished</h3><div class="grid">${done.map(s => tile(s, "finished")).join("")}</div>` : ""}</main>`;
+      : `<div class="empty">Nothing here yet. Add books from Discover.</div>`}</main>`;
 }
-const rerender = () => location.hash.startsWith("#/library") ? renderLibrary() : renderHome();
+const day = t => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+function renderHistory() {
+  const h = S.history || [];
+  app.innerHTML = bar("history") + `<main class="lib">
+    <h3>Books you've read · ${h.length}</h3>
+    ${h.length ? `<ul class="history">${h.map(b => `<li><div><b>${esc(b.title)}</b><span>${[b.genre, b.pages && `${b.pages} pages`].filter(Boolean).map(esc).join(" · ")}</span></div>
+      <time>${day(b.at)}</time></li>`).join("")}</ul>`
+      : `<div class="empty">Books you finish will be listed here.</div>`}</main>`;
+}
+const rerender = () => location.hash.startsWith("#/library") ? renderLibrary()
+  : location.hash.startsWith("#/history") ? renderHistory() : renderHome();
 
 const keep = s => {
   (S.progress[pkey(s)] ||= { done: false }).t = Date.now();
@@ -202,11 +214,18 @@ function putOff(s) {
   if (later(s)) { delete S.later[s.id]; return markDone(s); }
   (S.later ||= {})[s.id] = Date.now(); save();
 }
+// Finished: the book is deleted from the device and listed in History. Either way it never shows in Discover again.
 function markDone(s, read) {
   const p = (S.progress[pkey(s)] ||= {});
   p.done = true; p.at = p.t = Date.now();
-  if (read) p.read = true;
+  delete p.place;
+  if (read) (S.history ||= []).unshift({ id: s.id, title: s.title, genre: s.genre || "", pages: pages(s), at: p.at });
+  forget(s.id);
   save(); sync.soon(300);
+}
+function forget(id) {                                      // the book's card and text off this device
+  if (S.books) delete S.books[id];
+  caches?.open("tale-books").then(c => c.delete(bookURL(id))).catch(() => {});
 }
 
 // ───────── reader: the whole story on one page ─────────
@@ -332,8 +351,12 @@ document.addEventListener("click", e => {
   const book = id => SHELF.find(s => s.id === id);
   if (d.finish) { markDone(book(d.finish), true); return rerender(); }
   if (d.away) { putOff(book(d.away)); return rerender(); }
-  if (d.add) { keep(book(d.add)); return rerender(); }
-  if (d.drop) { delete S.progress[pkey(book(d.drop))]; if (S.books) delete S.books[d.drop]; save(); sync.soon(); return rerender(); }
+  if (d.add) { if (!full()) keep(book(d.add)); return rerender(); }
+  if (d.drop) {                                           // disliked: off the device for good, not in History
+    const b = book(d.drop);
+    if (confirm(`Delete "${b.title}"? It won't come back.`)) markDone(b, false);
+    return rerender();
+  }
   if (d.toggle) { st[d.toggle] = !st[d.toggle]; save(); applySettings(); return renderSettings(); }
   if (d.fs) { st.fs = Math.min(26, Math.max(15, st.fs + +d.fs)); save(); applySettings(); return renderSettings(); }
   switch (d.act) {

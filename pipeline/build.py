@@ -1,7 +1,7 @@
 """Tale: 30 random public-domain novels and stories a day, up to 300 pages, each with a summary. Nothing is rated.
 
   1. find      English fiction from Project Gutenberg's catalogue, in a random order that changes every day
-  2. measure   length, reading ease, rare words: plain counting, no AI (checks.py); dense prose is left out
+  2. measure   length: plain counting, no AI (checks.py); over 300 pages is left out
   3. describe  a summary from Open Library, or written by Gemini when there is none; genre and word hints from
                Gemini; any summary that gives things away is rewritten, or the book left out (describe.py)
   4. shelf     the day's 30 replace yesterday's in Discover
