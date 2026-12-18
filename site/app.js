@@ -1,5 +1,4 @@
-// Tale — fiction an AI filter has let through. Discover shows every book that passed, highest rated first, with a
-// spoiler-free summary; you add the ones you want to My library and read them there. "Not for me" puts a book away
+// Tale — 30 random public-domain books a day. Discover shows each with its genre, pages and a spoiler-free summary; you add the ones you want to My library and read them there. "Not for me" puts a book away
 // for a month, then it comes back at the end; putting it away again removes it for good. No author or source shown.
 "use strict";
 
@@ -114,7 +113,23 @@ setInterval(() => sync.check(), 15000);
 // ───────── data ─────────
 let SHELF = [];
 async function getJSON(u) { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); return r.json(); }
-async function loadShelf() { SHELF = (await getJSON("shelf.json")).stories; }
+// Discover is today's 30. Books you add are also kept on this device (their card in S.books, their text in the
+// browser's cache), so they stay in My library after they leave Discover and the site drops their text.
+async function loadShelf() {
+  SHELF = (await getJSON("shelf.json")).stories;
+  const ids = new Set(SHELF.map(s => s.id));
+  for (const b of Object.values(S.books || {})) if (!ids.has(b.id)) SHELF.push(b);
+}
+const bookURL = id => `stories/${encodeURIComponent(id)}.json`;
+const cacheBook = id => caches?.open("tale-books").then(c => c.add(bookURL(id))).catch(() => {});
+async function getBook(id) {
+  try { return await getJSON(bookURL(id)); }
+  catch (e) {
+    const hit = await caches?.open("tale-books").then(c => c.match(bookURL(id))).catch(() => null);
+    if (hit) return hit.json();
+    throw e;
+  }
+}
 const pkey = s => `story/${s.id}`;
 const prog = s => S.progress[pkey(s)];
 const time = s => !s.minutes ? "" : s.minutes < 60 ? `${s.minutes} min` : `About ${Math.round(s.minutes / 30) / 2} hours`.replace(".5", "½");
@@ -143,14 +158,12 @@ const later = s => S.later?.[s.id];
 function fresh() {                                         // Discover: not added, not put away; highest rated first
   const all = SHELF.filter(s => !prog(s)?.done && !prog(s)?.t && !(later(s) && Date.now() - later(s) < MONTH));
   const left = all.filter(s => !later(s)), back = all.filter(later).sort((a, b) => later(a) - later(b));
-  left.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
   return left.concat(back);
 }
 const kept = () => SHELF.filter(s => !prog(s)?.done && prog(s)?.t).sort((a, b) => prog(b).t - prog(a).t);
 const finished = () => SHELF.filter(s => prog(s)?.done && prog(s)?.read).sort((a, b) => prog(b).at - prog(a).at);
 const tile = (s, where) => `<article class="tile">
     ${where === "discover" ? `<div class="open">` : `<a class="open" href="#/read/${esc(s.id)}">`}${s.genre ? `<div class="genre">${esc(s.genre)}</div>` : ""}<h2>${esc(s.title)}</h2>
-      ${s.cut ? `<div class="cutnote">Cut by the filter (${esc(s.cut)}). Shown so you can check it.</div>` : ""}
       <p>${esc(s.summary)}</p>${where === "discover" ? "</div>" : "</a>"}
     <div class="foot"><span>${meta(s)}</span><span class="acts">${
       where === "discover" ? `<button class="linkbtn" data-away="${esc(s.id)}">${later(s) ? "Remove" : "Not for me"}</button>
@@ -179,7 +192,12 @@ function renderLibrary() {
 }
 const rerender = () => location.hash.startsWith("#/library") ? renderLibrary() : renderHome();
 
-const keep = s => { (S.progress[pkey(s)] ||= { done: false }).t = Date.now(); if (S.later) delete S.later[s.id]; save(); sync.soon(); };
+const keep = s => {
+  (S.progress[pkey(s)] ||= { done: false }).t = Date.now();
+  if (S.later) delete S.later[s.id];
+  if (!S.books?.[s.id]) { (S.books ||= {})[s.id] = s; cacheBook(s.id); }
+  save(); sync.soon();
+};
 function putOff(s) {
   if (later(s)) { delete S.later[s.id]; return markDone(s); }
   (S.later ||= {})[s.id] = Date.now(); save();
@@ -196,7 +214,7 @@ let R = null;
 async function renderReader(id) {
   const s = SHELF.find(x => x.id === id);
   if (!s) { location.replace("#/"); return; }
-  const { sections, glossary = [] } = await getJSON(`stories/${encodeURIComponent(id)}.json`);
+  const { sections, glossary = [] } = await getBook(id);
   keep(s);
   R = { s, p: prog(s) };
   const used = new Set();
@@ -315,7 +333,7 @@ document.addEventListener("click", e => {
   if (d.finish) { markDone(book(d.finish), true); return rerender(); }
   if (d.away) { putOff(book(d.away)); return rerender(); }
   if (d.add) { keep(book(d.add)); return rerender(); }
-  if (d.drop) { delete S.progress[pkey(book(d.drop))]; save(); sync.soon(); return rerender(); }
+  if (d.drop) { delete S.progress[pkey(book(d.drop))]; if (S.books) delete S.books[d.drop]; save(); sync.soon(); return rerender(); }
   if (d.toggle) { st[d.toggle] = !st[d.toggle]; save(); applySettings(); return renderSettings(); }
   if (d.fs) { st.fs = Math.min(26, Math.max(15, st.fs + +d.fs)); save(); applySettings(); return renderSettings(); }
   switch (d.act) {

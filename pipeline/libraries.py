@@ -7,11 +7,12 @@
 
 Each library yields {key, title, author, source, url, blocks} for stories `fresh(key)` says are new, and calls
 `skip(key, reason)` on anything that turns out not to be one readable story. Author, source and url are kept for the
-record in library/seen.json only; the app never shows them, and the judge never sees them.
+record in library/seen.json only; the app never shows them.
 """
 import csv
 import gzip
 import io
+import random
 import re
 import time
 
@@ -85,11 +86,16 @@ def _name(authors):
     return " ".join([x for x in parts[1:2] if not re.search(r"\d", x)] + parts[:1]).strip()
 
 
-def gutenberg(fresh, skip):
+def gutenberg(fresh, skip, seed=None):
+    """English fiction from the catalogue: newest first, or in a random order fixed by `seed` (e.g. today's date)."""
     rows = csv.DictReader(io.StringIO(gzip.decompress(_get(PG_CATALOG).content).decode("utf-8")))
     rows = [r for r in rows if r["Type"] == "Text" and r["Language"] == "en" and FICTION.search(r["Subjects"])
             and not NOT_FICTION.search(r["Subjects"])]
-    for r in sorted(rows, key=lambda r: -int(r["Text#"])):
+    if seed is None:
+        rows.sort(key=lambda r: -int(r["Text#"]))
+    else:
+        random.Random(seed).shuffle(rows)
+    for r in rows:
         key = f"gutenberg/{r['Text#']}"
         if not fresh(key):
             continue
@@ -101,7 +107,7 @@ def gutenberg(fresh, skip):
         if not _fits(blocks):
             skip(key, f"length ({sum(words(b) for b in blocks)} words)")
             continue
-        yield {"key": key, "title": re.split(r"[\r\n]|\s*[:;] (?=or\b)", r["Title"])[0].strip(), "author": _name(r["Authors"]),
+        yield {"key": key, "title": re.split(r"[\r\n]|\s*[:;,] (?=or\b)", r["Title"], flags=re.I)[0].strip(), "author": _name(r["Authors"]),
                "source": "Project Gutenberg", "url": f"https://www.gutenberg.org/ebooks/{r['Text#']}", "blocks": blocks}
 
 

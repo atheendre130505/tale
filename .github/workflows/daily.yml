@@ -1,7 +1,7 @@
 name: daily-stories
 
-# Once a day: find books on Project Gutenberg, measure them, and let the AI review 30 (up to 40 until 2 pass). The backup run only
-# finishes what is left of the day's reviews, so it never goes over.
+# Once a day: 30 random books from Project Gutenberg, each with a summary. The backup run only
+# finishes the day's 30 if the first run stopped early.
 on:
   schedule:
     - cron: "30 0 * * *"       # 06:00 IST

@@ -1,95 +1,185 @@
 {
+ "date": "2026-12-18",
  "stories": [
   {
-   "id": "9886f5a29ef6",
-   "title": "Riders of the wind",
-   "summary": "Trapped in a loveless marriage with a dry academic in foggy London, a free-spirited young woman yearns for adventure and the untamed spirit of her late, nomadic father. Reading this feels like a wistful escape from parlor walls into sun-baked deserts and open seas.",
+   "id": "1659f4d2a16f",
+   "title": "Nan Sherwood at Lakeview Hall",
+   "summary": "Two chums set off for Lakeview Hall, carrying a brand new russet leather bag. A train accident leads to a mix-up over luggage, sparking an unfair accusation from a wealthy girl and setting the stage for a lively school term.",
+   "genre": "Adventure",
+   "minutes": 203,
+   "pages": 162,
+   "added": "2026-12-18"
+  },
+  {
+   "id": "948e39ef0958",
+   "title": "Washer the Raccoon",
+   "summary": "A baby raccoon plunges over a dangerous waterfall and finds himself adopted into a den of wolves. It is a thrilling and cozy woodland tale of survival.",
+   "genre": "Children's Adventure",
+   "minutes": 88,
+   "pages": 71,
+   "added": "2026-12-18"
+  },
+  {
+   "id": "3567eeeebe1c",
+   "title": "The Circus Boys in Dixie Land",
+   "summary": "Two young performers in a traveling circus return to their hometown with the big show. Rich in atmosphere and excitement, the story captures the thrills of circus life and youthful ambition.",
+   "genre": "Adventure",
+   "minutes": 200,
+   "pages": 160,
+   "added": "2026-12-18"
+  },
+  {
+   "id": "b904f1d84da0",
+   "title": "Dot ... dot ... dash ... dot—\"Fire!\"",
+   "summary": "Edna James leaves her isolated coast guard station to camp with a group of unfamiliar Girl Scouts. Feeling out of place among city-bred girls, she struggles to fit in while learning to navigate a very different kind of world.",
+   "genre": "Adventure",
+   "minutes": 14,
+   "pages": 11,
+   "added": "2026-12-18"
+  },
+  {
+   "id": "38280b2bf4e9",
+   "title": "The Undesirable Governess",
+   "summary": "At a chaotic English country estate, a wealthy family desperately seeks a governess to control two mischievous teenage girls. The humorous tone and eccentric characters create a lighthearted, witty atmosphere.",
+   "genre": "Romance",
+   "minutes": 128,
+   "pages": 103,
+   "added": "2026-12-18"
+  },
+  {
+   "id": "e4770cc43a95",
+   "title": "Poisoned Air",
+   "summary": "At an army proving ground in Maryland, a mysterious and deadly poison fog suddenly blankets the marshes, striking down soldiers and animals alike. Dr. Bird arrives to investigate the bizarre phenomenon, uncovering a sinister technological threat that endangers national security.",
+   "genre": "Science fiction",
+   "minutes": 43,
+   "pages": 35,
+   "added": "2026-12-18"
+  },
+  {
+   "id": "82128053f283",
+   "title": "The wizard's cave",
+   "summary": "Two brothers with no home to go to for the holidays are sent to stay in a strange house on the Cornish coast. There, they find wild cliffs, dark caves, and a mysterious community filled with local legends.",
+   "genre": "Adventure",
+   "minutes": 54,
+   "pages": 44,
+   "added": "2026-12-18"
+  },
+  {
+   "id": "461ab87fb464",
+   "title": "The Good Neighbors",
+   "summary": "A massive, grieving alien creature escapes from a mysterious spaceship and drifts across the United States toward major cities, causing widespread panic and massive structural damage. The narrative captures a tense, bewildered world struggling to comprehend an incomprehensible cosmic visitor.",
+   "genre": "Science fiction",
+   "minutes": 8,
+   "pages": 6,
+   "added": "2026-12-18"
+  },
+  {
+   "id": "41ae8c9a55cb",
+   "title": "The history of the Eighth Battalion, the Queen's Own Royal West Kent Regiment, 1914-1919",
+   "summary": "This detailed account follows a British service battalion from its chaotic formation in 1914 through rigorous training to the Western Front. Reading it offers an intimate, authentic glimpse into the stark realities and hardships faced by citizen soldiers during the First World War.",
+   "genre": "Military history",
    "minutes": 293,
    "pages": 234,
-   "added": "2026-12-17",
-   "score": 7.3,
-   "genre": "Adventure"
+   "added": "2026-12-18"
   },
   {
-   "id": "f9b74e9adaaa",
-   "title": "Summer storms",
-   "summary": "In a sun-baked midwestern town, a capable young woman who runs her own successful bookstore values her hard-won independence above all else. Her life is complicated by an architect friend who is engaged to a traditional girl, setting the stage for a subtle clash of modern ideals and romance.",
-   "minutes": 26,
-   "pages": 21,
-   "added": "2026-12-17",
-   "score": 7.16,
-   "genre": "Romance"
+   "id": "4ab10e57348e",
+   "title": "The Fourth Generation",
+   "summary": "An elderly recluse lives a silent, isolated life in a grand, decaying estate, walking the terrace daily without speaking. His great-grandson visits periodically, observing the strange routine and pondering the tragic family history behind seventy years of self-imposed solitude.",
+   "genre": "Historical fiction",
+   "minutes": 354,
+   "pages": 283,
+   "added": "2026-12-18"
   },
   {
-   "id": "31edd6b8c5cf",
-   "title": "Marriage inside out",
-   "summary": "Set in the early twentieth century, a young bride suddenly walks away from her marriage and steps into the unknown. This introspective and evocative opening captures the heavy weight of social expectations, the tense atmosphere of matrimony, and a sharp, urgent need for personal autonomy.",
-   "minutes": 32,
-   "added": "2026-12-17",
-   "score": 7.0,
-   "pages": 25,
-   "genre": "Literary fiction"
+   "id": "650df62dd91e",
+   "title": "Okewood of the Secret Service",
+   "summary": "George Valentine Williams (1883-1946) was an English journalist, actor, lecturer and screenwriter. He created \"The Fox\" (Baron Alexis de Bahl), \"Clubfoot\" (Dr Adolph Grunt), Mr Treadgold the tailor and Detective Sergeant Trevor Dene. He also wrote one book under the name Valentine Douglas. This is the first volume in the Adolph Grunt series.",
+   "genre": "Mystery",
+   "minutes": 366,
+   "pages": 293,
+   "added": "2026-12-18"
   },
   {
-   "id": "38b2a398275a",
-   "title": "Account closed",
-   "summary": "A ruthless young financier takes over a centuries-old chemical firm and cancels a mysterious, perpetual shipping order against strict warnings. Told entirely through business memos, letters, and news reports, the story builds an atmospheric and chilling case of corporate rationalism colliding with unknown, ancient forces.",
-   "minutes": 6,
-   "added": "2026-12-17",
-   "score": 7.9,
-   "pages": 5,
-   "genre": "Horror"
+   "id": "138b351c6870",
+   "title": "The Courtship of Susan Bell",
+   "summary": "In a quiet winter town, a timid widow and her two daughters take in a young engineer as a lodger for the season. As quiet evenings unfold over drawings and conversation, a tender and cautious courtship begins.",
+   "genre": "Romance",
+   "minutes": 51,
+   "pages": 40,
+   "added": "2026-12-18"
   },
   {
-   "id": "2ffcbce36843",
-   "title": "Somebody outside",
-   "summary": "An aging, clumsy farmer lives alone on his land, navigating the heavy silence following his wife's death. As his well-meaning children push him to surrender his independence, he clings to familiar routines, memories, and his old radio. The reading experience is gentle, melancholic, and deeply intimate, capturing a quiet portrait of grief and stubborn endurance.",
-   "minutes": 12,
-   "added": "2026-12-17",
-   "score": 7.2,
-   "pages": 10,
-   "genre": "Literary fiction"
+   "id": "b7f3a77e7102",
+   "title": "A Study in Scarlet",
+   "summary": "A Study in Scarlet is an 1887 detective novel by British writer Arthur Conan Doyle. The story marks the first appearance of Sherlock Holmes and Dr. Watson, who would become the most famous detective duo in literature.",
+   "genre": "Mystery",
+   "minutes": 180,
+   "pages": 144,
+   "added": "2026-12-18"
   },
   {
-   "id": "0667802874e4",
-   "title": "Bannion's cave",
-   "summary": "A werewolf and a disgruntled former sorcerer find themselves navigating the surprisingly mundane realities of a socialist village. It reads like a whimsical, darkly comic fable about bureaucracy, memory, and the peculiar weight of everyday existence.",
-   "minutes": 18,
-   "added": "2026-12-17",
-   "score": 7.0,
-   "pages": 15,
-   "genre": "Fantasy"
+   "id": "d5681fab1dac",
+   "title": "Tom Slade's Double Dare",
+   "summary": "During a relentless week-long downpour at a scout camp, a dangerous flood threatens a nearby rural road. As a fierce storm rages, scouts face a tense struggle against rising waters and time.",
+   "genre": "Adventure",
+   "minutes": 148,
+   "pages": 119,
+   "added": "2026-12-18"
   },
   {
-   "id": "a2f709bbd953",
-   "title": "Last night of summer",
-   "summary": "As Earth braces for a catastrophic planetary heat surge, a jaded man navigates a sprawling city rapidly descending into hedonistic madness and desperate violence. It feels like an oppressive, breathless plunge into a collapsing world, capturing the raw, suffocating tension of humanity facing its final hours.",
-   "minutes": 14,
-   "added": "2026-12-17",
-   "score": 7.26,
-   "pages": 11,
-   "genre": "Science fiction"
+   "id": "a50b363c5fa4",
+   "title": "Carry's Rose",
+   "summary": "Caroline eagerly awaits the return of her schoolboy brother Herbert, hoping for a pleasant holiday together. However, his tendency to tease and torment brings tension into their home. The narrative offers a wholesome, moral glimpse into sibling dynamics and country life.",
+   "genre": "Children's literature",
+   "minutes": 46,
+   "pages": 37,
+   "added": "2026-12-18"
   },
   {
-   "id": "bb01fdbc6fb0",
-   "title": "The gates of pearl",
-   "summary": "High above Earth, a fledgling space station becomes an accidental crossroads for the dead, who drift indifferently through bulkheads and crew quarters alike. The atmosphere feels chilling and atmospheric, driven by a quiet cosmic weirdness that slowly wears down the crew as investigators arrive from below.",
-   "minutes": 9,
-   "added": "2026-12-17",
-   "score": 7.06,
-   "pages": 7,
-   "genre": "Science fiction"
+   "id": "38db1c2fba71",
+   "title": "Henrietta's Wish",
+   "summary": "A brother and sister eagerly reunite at a railway station in Teignmouth, discussing family life, their mother's anxieties, and a possible move back to their beloved ancestral home. The narrative offers a warm, reflective family portrait.",
+   "genre": "Classic literature",
+   "minutes": 364,
+   "pages": 291,
+   "added": "2026-12-18"
   },
   {
-   "id": "545e5dc35c0e",
-   "title": "The radio man returns",
-   "summary": "An interdimensional adventurer suddenly arrives on Earth just as an invisible bomber threatens the President. It feels like a breathless, old-school pulp adventure brimming with enthusiastic implausibility.",
-   "minutes": 29,
-   "cut": "below the bar: pleasure 6.2, different 4.5, emotion 3.0, craft 4.8",
-   "added": "2026-12-17",
-   "pages": 23,
-   "genre": "Science fiction"
+   "id": "ee916e4d144d",
+   "title": "Prisoner of the Brain-Mistress",
+   "summary": "An interstellar secret police commander is kidnapped from the twenty-fifth century by a frail alien and taken to the distant, decadent world of Mohln. There, a beautiful and chilling female scientist plans to use him for bizarre biological experiments.",
+   "genre": "Science fiction",
+   "minutes": 35,
+   "pages": 28,
+   "added": "2026-12-18"
+  },
+  {
+   "id": "d15a13f95591",
+   "title": "At the back of the world",
+   "summary": "A fourteen-year-old boy in Liverpool is captivated by the sea and dreams of becoming a sailor. After a dangerous swimming prank, his mother sends him to a local captain to seek a life on a ship. This opening sets up a nostalgic, engaging, and vivid maritime tale of youthful ambition.",
+   "genre": "Adventure",
+   "minutes": 325,
+   "pages": 260,
+   "added": "2026-12-18"
+  },
+  {
+   "id": "4e7871de027b",
+   "title": "The Camp Fire Girls Do Their Bit",
+   "summary": "Four eager Camp Fire Girls embark on a train journey toward a summer in Pennsylvania, dreaming of grand wartime adventures while chatting and making new acquaintances. The opening sets a cheerful, patriotic tone full of youthful curiosity and romantic notions.",
+   "genre": "Children's adventure",
+   "minutes": 213,
+   "pages": 171,
+   "added": "2026-12-18"
+  },
+  {
+   "id": "56699c82d4ee",
+   "title": "World Beyond Pluto",
+   "summary": "On a crowded frontier moon, a desperate criminal hijacks a spaceship transporting an all-girl symphony orchestra. Pursued by an elite pilot, the fugitive flees toward a distant and mysterious planet, sparking a tense interplanetary chase through the void.",
+   "genre": "Science fiction",
+   "minutes": 30,
+   "pages": 24,
+   "added": "2026-12-18"
   }
- ],
- "audited": "2026-12-17"
+ ]
 }
