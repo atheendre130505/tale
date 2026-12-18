@@ -97,7 +97,8 @@ def gutenberg(fresh, skip, seed=None):
         random.Random(seed).shuffle(rows)
     for r in rows:
         key = f"gutenberg/{r['Text#']}"
-        if not fresh(key):
+        title = re.split(r"[\r\n]|\s*[:;,] (?=or\b)", r["Title"], flags=re.I)[0].strip()
+        if not fresh(key, title, _name(r["Authors"])):            # checked before downloading anything
             continue
         try:
             blocks = blocks_from(_get(PG_MIRROR.format(n=r["Text#"])).content)
@@ -107,7 +108,7 @@ def gutenberg(fresh, skip, seed=None):
         if not _fits(blocks):
             skip(key, f"length ({sum(words(b) for b in blocks)} words)")
             continue
-        yield {"key": key, "title": re.split(r"[\r\n]|\s*[:;,] (?=or\b)", r["Title"], flags=re.I)[0].strip(), "author": _name(r["Authors"]),
+        yield {"key": key, "title": title, "author": _name(r["Authors"]),
                "source": "Project Gutenberg", "url": f"https://www.gutenberg.org/ebooks/{r['Text#']}", "blocks": blocks}
 
 

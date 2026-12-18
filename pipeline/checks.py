@@ -1,5 +1,6 @@
-"""The free check, done before any AI: length (at most 300 pages). Reading ease and vocabulary are measured and kept
-in the record only; they no longer leave a book out. Plain counting, no model.
+"""The free checks, done before any AI: length, reading ease and vocabulary. Plain counting, no model.
+
+The prose limits start strict and are loosened as we learn what reads well; each card shows both numbers.
 
 reading ease  Flesch reading ease of the whole text (higher is easier; 60-70 is plain English, 30 is academic)
 rare words    how many words in every 100 are rare in everyday English today (wordfreq Zipf below 2.5, about one in
@@ -12,6 +13,8 @@ from wordfreq import zipf_frequency
 
 MAX_WORDS = 90000                       # 300 pages of about 300 words
 MIN_WORDS = 300
+MIN_EASE = 55                           # plain English is 60-70; Frankenstein 58, The Scarlet Letter 57
+MAX_RARE = 0.010                        # 18 Dec 2026: 1 in 100, strict to start (Gatsby 1.4, Alice 0.7, Moby Dick 3.5)
 
 
 def _syllables(w):
@@ -35,9 +38,13 @@ def measure(text):
 
 
 def verdict(m):
-    """None if it passes, otherwise the reason it's cut. Only length counts; ease and rare words are recorded only."""
+    """None if it passes, otherwise the reason it's cut."""
     if m["words"] < MIN_WORDS:
         return "too short to be a whole story"
     if m["words"] > MAX_WORDS:
         return f"too long ({m['words'] // 300} pages)"
+    if m["ease"] < MIN_EASE:
+        return f"hard going (reading ease {m['ease']:.0f})"
+    if m["rare"] > MAX_RARE:
+        return f"too many rare words ({m['rare'] * 100:.1f} in 100)"
     return None

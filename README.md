@@ -8,18 +8,23 @@ It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add t
 
 ## How the 30 are chosen
 1. **Find.** English fiction from [Project Gutenberg](https://www.gutenberg.org)'s catalogue, in a random order that
-   changes every day. A book that has been shown once doesn't come round again.
-2. **Length, for free (no AI).** Left out if it's over 300 pages (90,000 words). Nothing else is filtered.
+   changes every day. 40 are prepared so Discover can show 30 you haven't read or discarded (your browser skips
+   those, and never downloads them again). A book you were only shown can come back after a month.
+2. **Measure, for free (no AI).** Left out if it's over 300 pages (90,000 words), under reading ease 55, or has more
+   than **1 rare word in every 100**. That last limit starts strict on purpose; each card shows both numbers, so we can
+   loosen it once we see what reads well. For scale: *Alice* 0.7, *The Great Gatsby* 1.4, *Moby-Dick* 3.5.
 3. **Summary.** Open Library's description of the book (matched by its Gutenberg number), trimmed to a few sentences.
    When it has none, Gemini writes one from the book's opening. Either way the summary stops at the opening setup:
    one that looks as if it gives away more is rewritten, and a book whose summary still does is left out.
-   Gemini also names the genre and picks word hints (small meanings above hard words in the reader).
+   Gemini also names the genre and defines the book's hard words for **Word Wise**: Tale finds up to 120 rare words
+   across the whole book, Gemini gives each a short meaning as it's used there, and the reader shows the meaning
+   above the word each time it comes up in a new part of the book (about every 4 pages).
 
 Every book looked at, and why any was left out, is in `library/seen.json`.
 
 ## Using it
 - **Discover**: today's 30, with genre, pages and reading time. **Add to library** for the ones you want.
-  **Not for me** hides a book.
+  **Not for me** discards a book for good.
 - **My library**: up to 50 books, kept on your device so they stay readable after they leave Discover. When it's
   full, Discover says so until you finish or delete one. **Read** opens a book in Tale. **Finished** deletes it from
   the device and lists it in **History**. **Delete** (for a book you dislike) removes it for good, without History.

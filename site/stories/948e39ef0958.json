@@ -78,6 +78,426 @@
  ],
  "glossary": [
   {
+   "word": "grumblingly",
+   "hint": "complaining"
+  },
+  {
+   "word": "squeazed",
+   "hint": "hugged tightly"
+  },
+  {
+   "word": "trembly",
+   "hint": "shaking slightly"
+  },
+  {
+   "word": "boastfulness",
+   "hint": "bragging"
+  },
+  {
+   "word": "yowl",
+   "hint": "loud cry"
+  },
+  {
+   "word": "disconsolately",
+   "hint": "sadly"
+  },
+  {
+   "word": "noiselessly",
+   "hint": "without sound"
+  },
+  {
+   "word": "drawled",
+   "hint": "spoke slowly"
+  },
+  {
+   "word": "abashed",
+   "hint": "embarrassed"
+  },
+  {
+   "word": "daintily",
+   "hint": "with care"
+  },
+  {
+   "word": "greediness",
+   "hint": "selfish hunger"
+  },
+  {
+   "word": "glistened",
+   "hint": "sparkled"
+  },
+  {
+   "word": "fibbing",
+   "hint": "lying"
+  },
+  {
+   "word": "loping",
+   "hint": "bounding along"
+  },
+  {
+   "word": "panted",
+   "hint": "breathed hard"
+  },
+  {
+   "word": "chagrined",
+   "hint": "annoyed"
+  },
+  {
+   "word": "slunk",
+   "hint": "sneaked away"
+  },
+  {
+   "word": "unkindly",
+   "hint": "harshly"
+  },
+  {
+   "word": "embarassment",
+   "hint": "shyness"
+  },
+  {
+   "word": "straggling",
+   "hint": "scattered"
+  },
+  {
+   "word": "gleamed",
+   "hint": "shone"
+  },
+  {
+   "word": "dismally",
+   "hint": "sorrowfully"
+  },
+  {
+   "word": "haunches",
+   "hint": "hind legs"
+  },
+  {
+   "word": "yelping",
+   "hint": "barking"
+  },
+  {
+   "word": "crestfallen",
+   "hint": "dejected"
+  },
+  {
+   "word": "stammered",
+   "hint": "spoke haltingly"
+  },
+  {
+   "word": "scampering",
+   "hint": "running fast"
+  },
+  {
+   "word": "gladden",
+   "hint": "bring joy"
+  },
+  {
+   "word": "cowered",
+   "hint": "cringed"
+  },
+  {
+   "word": "whirled",
+   "hint": "spun round"
+  },
+  {
+   "word": "sagged",
+   "hint": "bent down"
+  },
+  {
+   "word": "mope",
+   "hint": "sulk"
+  },
+  {
+   "word": "pawing",
+   "hint": "scratching"
+  },
+  {
+   "word": "swishing",
+   "hint": "waving about"
+  },
+  {
+   "word": "fattened",
+   "hint": "made plump"
+  },
+  {
+   "word": "blood-curdling",
+   "hint": "terrifying"
+  },
+  {
+   "word": "ingratitude",
+   "hint": "lack of thanks"
+  },
+  {
+   "word": "birches",
+   "hint": "white trees"
+  },
+  {
+   "word": "scowling",
+   "hint": "frowning"
+  },
+  {
+   "word": "burrowed",
+   "hint": "tucked under"
+  },
+  {
+   "word": "mell",
+   "hint": "rush wildly"
+  },
+  {
+   "word": "quarreled",
+   "hint": "fought"
+  },
+  {
+   "word": "shrieked",
+   "hint": "screamed"
+  },
+  {
+   "word": "gnashing",
+   "hint": "grinding teeth"
+  },
+  {
+   "word": "yawned",
+   "hint": "gaped sleepily"
+  },
+  {
+   "word": "scamper",
+   "hint": "dash"
+  },
+  {
+   "word": "sparkled",
+   "hint": "shone brightly"
+  },
+  {
+   "word": "pestered",
+   "hint": "annoyed with asks"
+  },
+  {
+   "word": "winced",
+   "hint": "flinched"
+  },
+  {
+   "word": "slink",
+   "hint": "creep away"
+  },
+  {
+   "word": "shivered",
+   "hint": "trembled"
+  },
+  {
+   "word": "sheepish",
+   "hint": "embarrassed"
+  },
+  {
+   "word": "slyly",
+   "hint": "cunningly"
+  },
+  {
+   "word": "embankments",
+   "hint": "slopes"
+  },
+  {
+   "word": "gullies",
+   "hint": "ditches"
+  },
+  {
+   "word": "shuddered",
+   "hint": "trembled"
+  },
+  {
+   "word": "grumbled",
+   "hint": "complained"
+  },
+  {
+   "word": "wriggling",
+   "hint": "twisting"
+  },
+  {
+   "word": "quills",
+   "hint": "sharp spines"
+  },
+  {
+   "word": "thickets",
+   "hint": "dense bushes"
+  },
+  {
+   "word": "wistfully",
+   "hint": "longingly"
+  },
+  {
+   "word": "squatted",
+   "hint": "crouched"
+  },
+  {
+   "word": "merriment",
+   "hint": "fun and joy"
+  },
+  {
+   "word": "gobbled",
+   "hint": "ate quickly"
+  },
+  {
+   "word": "sympathetically",
+   "hint": "with pity"
+  },
+  {
+   "word": "snarled",
+   "hint": "growled"
+  },
+  {
+   "word": "meekly",
+   "hint": "submissively"
+  },
+  {
+   "word": "murmured",
+   "hint": "whispered"
+  },
+  {
+   "word": "ravines",
+   "hint": "deep valleys"
+  },
+  {
+   "word": "beguiling",
+   "hint": "charming"
+  },
+  {
+   "word": "pursuers",
+   "hint": "chasers"
+  },
+  {
+   "word": "trembled",
+   "hint": "shook"
+  },
+  {
+   "word": "squealed",
+   "hint": "cried out"
+  },
+  {
+   "word": "lope",
+   "hint": "steady bound"
+  },
+  {
+   "word": "whimpering",
+   "hint": "crying softly"
+  },
+  {
+   "word": "pounced",
+   "hint": "jumped upon"
+  },
+  {
+   "word": "dozing",
+   "hint": "sleeping lightly"
+  },
+  {
+   "word": "playmates",
+   "hint": "friends in play"
+  },
+  {
+   "word": "flippant",
+   "hint": "disrespectful"
+  },
+  {
+   "word": "glared",
+   "hint": "stared angrily"
+  },
+  {
+   "word": "scruff",
+   "hint": "back of neck"
+  },
+  {
+   "word": "limped",
+   "hint": "walked haltingly"
+  },
+  {
+   "word": "snuggling",
+   "hint": "cuddling"
+  },
+  {
+   "word": "blurted",
+   "hint": "spoke abruptly"
+  },
+  {
+   "word": "crevice",
+   "hint": "narrow opening"
+  },
+  {
+   "word": "panicky",
+   "hint": "scared"
+  },
+  {
+   "word": "growled",
+   "hint": "snarled"
+  },
+  {
+   "word": "nipped",
+   "hint": "bit lightly"
+  },
+  {
+   "word": "fawning",
+   "hint": "sycophantic"
+  },
+  {
+   "word": "toughen",
+   "hint": "make hardy"
+  },
+  {
+   "word": "triumphantly",
+   "hint": "victoriously"
+  },
+  {
+   "word": "throb",
+   "hint": "beat fast"
+  },
+  {
+   "word": "tormenting",
+   "hint": "teasing"
+  },
+  {
+   "word": "tassel",
+   "hint": "flower plume"
+  },
+  {
+   "word": "inshore",
+   "hint": "near shore"
+  },
+  {
+   "word": "cuddled",
+   "hint": "hugged"
+  },
+  {
+   "word": "thwarting",
+   "hint": "blocking"
+  },
+  {
+   "word": "gratefully",
+   "hint": "thankfully"
+  },
+  {
+   "word": "trotted",
+   "hint": "ran lightly"
+  },
+  {
+   "word": "snarling",
+   "hint": "growling"
+  },
+  {
+   "word": "sickened",
+   "hint": "disgusted"
+  },
+  {
+   "word": "squealing",
+   "hint": "crying"
+  },
+  {
+   "word": "chipmunk",
+   "hint": "small striped rodent"
+  },
+  {
+   "word": "queried",
+   "hint": "asked"
+  },
+  {
+   "word": "angrier",
+   "hint": "more mad"
+  },
+  {
    "word": "Twilight",
    "hint": "dusk"
   },

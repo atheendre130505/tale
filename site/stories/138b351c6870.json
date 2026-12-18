@@ -38,52 +38,436 @@
  ],
  "glossary": [
   {
-   "word": "thriven",
-   "hint": "prospered"
+   "word": "pglaf",
+   "hint": "ebook archive source"
   },
   {
-   "word": "span",
-   "hint": "lifetime"
+   "word": "thriven",
+   "hint": "prospered or thrived"
+  },
+  {
+   "word": "plenteously",
+   "hint": "abundantly or richly"
+  },
+  {
+   "word": "respectit",
+   "hint": "respected by others"
+  },
+  {
+   "word": "pertinaciously",
+   "hint": "stubbornly or firmly"
+  },
+  {
+   "word": "uncourteous",
+   "hint": "rude or polite"
+  },
+  {
+   "word": "bethinking",
+   "hint": "reflecting or thinking"
+  },
+  {
+   "word": "half-ravelled",
+   "hint": "frayed or undone"
+  },
+  {
+   "word": "brisked",
+   "hint": "brightened or cheered"
+  },
+  {
+   "word": "salubrity",
+   "hint": "healthiness of place"
+  },
+  {
+   "word": "bethought",
+   "hint": "considered or thought"
+  },
+  {
+   "word": "refrozen",
+   "hint": "frozen again solid"
+  },
+  {
+   "word": "bestir",
+   "hint": "move into action"
+  },
+  {
+   "word": "snappish",
+   "hint": "sharp or irritable"
+  },
+  {
+   "word": "piteously",
+   "hint": "sadly or pathetically"
+  },
+  {
+   "word": "bashfulness",
+   "hint": "shyness or modesty"
+  },
+  {
+   "word": "bethink",
+   "hint": "remember or recall"
+  },
+  {
+   "word": "consolatory",
+   "hint": "comforting or healing"
+  },
+  {
+   "word": "despatching",
+   "hint": "sending off quickly"
+  },
+  {
+   "word": "uncomplaining",
+   "hint": "accepting without grief"
+  },
+  {
+   "word": "daubing",
+   "hint": "painting carelessly"
+  },
+  {
+   "word": "vouchsafe",
+   "hint": "grant or condescend"
+  },
+  {
+   "word": "chattered",
+   "hint": "shook from cold"
+  },
+  {
+   "word": "demurely",
+   "hint": "modestly or quietly"
+  },
+  {
+   "word": "mayhap",
+   "hint": "perhaps or maybe"
+  },
+  {
+   "word": "crinoline",
+   "hint": "stiff skirt lining"
+  },
+  {
+   "word": "inmost",
+   "hint": "deepest or private"
+  },
+  {
+   "word": "pantaloons",
+   "hint": "trousers or pants"
+  },
+  {
+   "word": "disconsolate",
+   "hint": "very unhappy or sad"
+  },
+  {
+   "word": "bairns",
+   "hint": "children or kids"
+  },
+  {
+   "word": "curtly",
+   "hint": "briefly or bluntly"
+  },
+  {
+   "word": "flirtations",
+   "hint": "playful romances"
+  },
+  {
+   "word": "apologetically",
+   "hint": "regretfully or sorry"
+  },
+  {
+   "word": "lodgers",
+   "hint": "paying room guests"
+  },
+  {
+   "word": "lupine",
+   "hint": "wolf-like or greedy"
+  },
+  {
+   "word": "intimation",
+   "hint": "hint or suggestion"
+  },
+  {
+   "word": "widowhood",
+   "hint": "state of widow"
+  },
+  {
+   "word": "lave",
+   "hint": "rest or others"
+  },
+  {
+   "word": "endeavouring",
+   "hint": "trying or striving"
+  },
+  {
+   "word": "vexatious",
+   "hint": "annoying or bothersome"
+  },
+  {
+   "word": "unheeded",
+   "hint": "ignored or neglected"
+  },
+  {
+   "word": "bemoaned",
+   "hint": "lamented or cried"
+  },
+  {
+   "word": "uncivil",
+   "hint": "impolite or rude"
+  },
+  {
+   "word": "twiddling",
+   "hint": "spinning aimlessly"
+  },
+  {
+   "word": "self-approbation",
+   "hint": "self-approval or pride"
+  },
+  {
+   "word": "approbation",
+   "hint": "approval or praise"
+  },
+  {
+   "word": "unobserved",
+   "hint": "unseen or unnoticed"
+  },
+  {
+   "word": "timidity",
+   "hint": "shyness or fear"
+  },
+  {
+   "word": "timidly",
+   "hint": "fearfully or shyly"
+  },
+  {
+   "word": "adjuncts",
+   "hint": "additions or details"
+  },
+  {
+   "word": "joyously",
+   "hint": "happily or gladly"
+  },
+  {
+   "word": "rapidity",
+   "hint": "speed or swiftness"
+  },
+  {
+   "word": "brusque",
+   "hint": "abrupt or blunt"
+  },
+  {
+   "word": "befallen",
+   "hint": "happened or struck"
+  },
+  {
+   "word": "acquiesced",
+   "hint": "agreed or complied"
+  },
+  {
+   "word": "stammering",
+   "hint": "stuttering in speech"
+  },
+  {
+   "word": "leant",
+   "hint": "inclined or rested"
+  },
+  {
+   "word": "demigod",
+   "hint": "idolized strong man"
+  },
+  {
+   "word": "unaccustomed",
+   "hint": "unfamiliar or new"
+  },
+  {
+   "word": "flit",
+   "hint": "pass briefly away"
+  },
+  {
+   "word": "finery",
+   "hint": "fancy clothing"
+  },
+  {
+   "word": "shuddered",
+   "hint": "shivered with dread"
+  },
+  {
+   "word": "endeavoured",
+   "hint": "tried or attempted"
+  },
+  {
+   "word": "clattering",
+   "hint": "noisy and rattling"
+  },
+  {
+   "word": "thither",
+   "hint": "there or that way"
+  },
+  {
+   "word": "manliness",
+   "hint": "bravery or courage"
+  },
+  {
+   "word": "wife-desirous",
+   "hint": "seeking a wife"
+  },
+  {
+   "word": "desirous",
+   "hint": "wanting or wishing"
+  },
+  {
+   "word": "trembled",
+   "hint": "shook with fear"
+  },
+  {
+   "word": "demure",
+   "hint": "modest and quiet"
+  },
+  {
+   "word": "hemming",
+   "hint": "sewing clothes edges"
+  },
+  {
+   "word": "yearned",
+   "hint": "longed or desired"
+  },
+  {
+   "word": "clasped",
+   "hint": "held tightly closed"
+  },
+  {
+   "word": "gratified",
+   "hint": "pleased or satisfied"
+  },
+  {
+   "word": "morsel",
+   "hint": "small piece"
+  },
+  {
+   "word": "dozing",
+   "hint": "sleeping lightly"
+  },
+  {
+   "word": "muslin",
+   "hint": "light cotton fabric"
+  },
+  {
+   "word": "purport",
+   "hint": "meaning or sense"
+  },
+  {
+   "word": "impregnable",
+   "hint": "unbeatable or secure"
+  },
+  {
+   "word": "hemmed",
+   "hint": "sewed fabric edges"
+  },
+  {
+   "word": "engulf",
+   "hint": "swallow up whole"
+  },
+  {
+   "word": "surmise",
+   "hint": "guess or suppose"
+  },
+  {
+   "word": "mercies",
+   "hint": "kindness or pity"
+  },
+  {
+   "word": "strove",
+   "hint": "tried very hard"
+  },
+  {
+   "word": "grieved",
+   "hint": "mourned or sorrowed"
+  },
+  {
+   "word": "upshot",
+   "hint": "outcome or result"
+  },
+  {
+   "word": "bade",
+   "hint": "commanded or invited"
   },
   {
    "word": "modicum",
    "hint": "small amount"
   },
   {
-   "word": "salubrity",
-   "hint": "healthfulness"
+   "word": "teacup",
+   "hint": "small tea vessel"
   },
   {
-   "word": "respectit",
-   "hint": "respected"
+   "word": "dimple",
+   "hint": "small cheek hollow"
   },
   {
-   "word": "lave",
-   "hint": "rest"
+   "word": "wintry",
+   "hint": "cold and snowy"
   },
   {
-   "word": "demure",
-   "hint": "modest"
+   "word": "twit",
+   "hint": "tease or mock"
+  },
+  {
+   "word": "unconscionable",
+   "hint": "excessive or unfair"
+  },
+  {
+   "word": "dimples",
+   "hint": "cheek indentations"
+  },
+  {
+   "word": "sojourn",
+   "hint": "temporary stay"
+  },
+  {
+   "word": "misfortunes",
+   "hint": "bad luck events"
+  },
+  {
+   "word": "propriety",
+   "hint": "proper good behavior"
+  },
+  {
+   "word": "narrate",
+   "hint": "tell or recount"
+  },
+  {
+   "word": "sobbed",
+   "hint": "wept loudly"
+  },
+  {
+   "word": "conclave",
+   "hint": "private meeting"
+  },
+  {
+   "word": "eloquence",
+   "hint": "persuasive speech"
+  },
+  {
+   "word": "stiff-necked",
+   "hint": "stubborn or rigid"
+  },
+  {
+   "word": "counsellors",
+   "hint": "advisors or guides"
+  },
+  {
+   "word": "mishaps",
+   "hint": "accidents or trouble"
+  },
+  {
+   "word": "lodgings",
+   "hint": "rented rooms"
+  },
+  {
+   "word": "span",
+   "hint": "lifetime"
   },
   {
    "word": "serenity",
    "hint": "calmness"
   },
   {
-   "word": "stiff-necked",
-   "hint": "stubborn"
-  },
-  {
-   "word": "pertinaciously",
-   "hint": "persistently"
-  },
-  {
    "word": "chef-d’œuvre",
    "hint": "masterpiece"
-  },
-  {
-   "word": "lupine",
-   "hint": "wolf-like"
   }
  ]
 }

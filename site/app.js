@@ -155,10 +155,9 @@ addEventListener("hashchange", route);
 // ───────── Discover and My library ─────────
 const MONTH = 30 * 864e5;
 const later = s => S.later?.[s.id];
-function fresh() {                                         // Discover: not added, not put away; highest rated first
-  const all = SHELF.filter(s => !prog(s)?.done && !prog(s)?.t && !(later(s) && Date.now() - later(s) < MONTH));
-  const left = all.filter(s => !later(s)), back = all.filter(later).sort((a, b) => later(a) - later(b));
-  return left.concat(back);
+const DISCOVER = 30;
+function fresh() {                                         // Discover: the first 30 not added, read or discarded
+  return SHELF.filter(s => !prog(s)?.done && !prog(s)?.t && !later(s)).slice(0, DISCOVER);
 }
 const kept = () => SHELF.filter(s => !prog(s)?.done && prog(s)?.t).sort((a, b) => prog(b).t - prog(a).t);
 const MAX_LIB = 50;                                        // books kept on the device at most
@@ -166,8 +165,9 @@ const full = () => kept().length >= MAX_LIB;
 const tile = (s, where) => `<article class="tile">
     ${where === "discover" ? `<div class="open">` : `<a class="open" href="#/read/${esc(s.id)}">`}${s.genre ? `<div class="genre">${esc(s.genre)}</div>` : ""}<h2>${esc(s.title)}</h2>
       <p>${esc(s.summary)}</p>${where === "discover" ? "</div>" : "</a>"}
+    ${s.ease != null ? `<div class="prose" title="Reading ease (higher is easier; 60-70 is plain English) and rare words in every 100">Ease ${Math.round(s.ease)} · ${(s.rare * 100).toFixed(1)} rare words in 100</div>` : ""}
     <div class="foot"><span>${meta(s)}</span><span class="acts">${
-      where === "discover" ? `<button class="linkbtn" data-away="${esc(s.id)}">${later(s) ? "Remove" : "Not for me"}</button>
+      where === "discover" ? `<button class="linkbtn" data-away="${esc(s.id)}">Not for me</button>
         ${full() ? `<span class="full">Library full</span>` : `<button class="btn add" data-add="${esc(s.id)}">Add to library</button>`}`
       : where === "library" ? `<button class="linkbtn" data-drop="${esc(s.id)}">Delete</button><button class="linkbtn" data-finish="${esc(s.id)}">Finished</button>
         <a class="btn add" href="#/read/${esc(s.id)}">Read</a>` : ""}</span></div></article>`;
@@ -210,10 +210,7 @@ const keep = s => {
   if (!S.books?.[s.id]) { (S.books ||= {})[s.id] = s; cacheBook(s.id); }
   save(); sync.soon();
 };
-function putOff(s) {
-  if (later(s)) { delete S.later[s.id]; return markDone(s); }
-  (S.later ||= {})[s.id] = Date.now(); save();
-}
+const putOff = s => markDone(s, false);                     // "Not for me": discarded for good
 // Finished: the book is deleted from the device and listed in History. Either way it never shows in Discover again.
 function markDone(s, read) {
   const p = (S.progress[pkey(s)] ||= {});
@@ -236,13 +233,14 @@ async function renderReader(id) {
   const { sections, glossary = [] } = await getBook(id);
   keep(s);
   R = { s, p: prog(s) };
-  const used = new Set();
+  const used = [], PART = 4;                                // a hint shows again every PART sections (~4 pages)
+  const usedIn = k => (used[Math.floor(k / PART)] ||= new Set());
   document.body.classList.add("reading"); wake(true);
   app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/library" aria-label="Back">${I.back}</a><div class="mid"></div></div></div>
     <article class="story">
       <h1>${esc(s.title)}</h1>
       <div class="meta">${meta(s)}</div>
-      <div id="thread">${sections.map((b, k) => `<section class="sec${k === 0 ? " first" : ""}" data-sec="${k}">${md(b, { gloss: glossary, used })}</section>`).join("")}</div>
+      <div id="thread">${sections.map((b, k) => `<section class="sec${k === 0 ? " first" : ""}" data-sec="${k}">${md(b, { gloss: glossary, used: usedIn(k) })}</section>`).join("")}</div>
       <div class="end"><p class="tbc">The end.</p>
         ${glossary.length ? `<h4>Words</h4><ul class="wordlist">${glossary.map(g => `<li><b>${esc(g.word)}</b>${esc(g.hint)}</li>`).join("")}</ul>` : ""}
         <div class="endnext"><button class="primary" data-act="done"><span>Finished</span>${I.right}</button></div></div>

@@ -58,28 +58,428 @@
  ],
  "glossary": [
   {
+   "word": "portmanteaux",
+   "hint": "large travelling bags"
+  },
+  {
+   "word": "instid",
+   "hint": "instead"
+  },
+  {
+   "word": "furrin",
+   "hint": "foreign"
+  },
+  {
+   "word": "streamlet",
+   "hint": "small stream"
+  },
+  {
+   "word": "disporting",
+   "hint": "playing joyfully"
+  },
+  {
+   "word": "wisht",
+   "hint": "eerie or haunted"
+  },
+  {
+   "word": "soapsuds",
+   "hint": "foamy soapy water"
+  },
+  {
+   "word": "crotchets",
+   "hint": "odd whimsical notions"
+  },
+  {
+   "word": "cracky",
+   "hint": "eccentric or mad"
+  },
+  {
+   "word": "wheedling",
+   "hint": "persuasive flattering"
+  },
+  {
+   "word": "hatbox",
+   "hint": "case for hats"
+  },
+  {
+   "word": "unmercifully",
+   "hint": "without any pity"
+  },
+  {
+   "word": "unfasten",
+   "hint": "open or undo"
+  },
+  {
+   "word": "chattered",
+   "hint": "shook from cold"
+  },
+  {
+   "word": "gloomily",
+   "hint": "sadly and darkly"
+  },
+  {
+   "word": "enjoining",
+   "hint": "commanding strictly"
+  },
+  {
+   "word": "quavering",
+   "hint": "trembling or shaky"
+  },
+  {
+   "word": "scornfully",
+   "hint": "with deep contempt"
+  },
+  {
+   "word": "sauntering",
+   "hint": "walking leisurely"
+  },
+  {
+   "word": "small-paned",
+   "hint": "having small glass panes"
+  },
+  {
+   "word": "bleaker",
+   "hint": "colder and barer"
+  },
+  {
+   "word": "stoutly",
+   "hint": "bravely and firmly"
+  },
+  {
+   "word": "flitted",
+   "hint": "moved lightly past"
+  },
+  {
+   "word": "hoarsely",
+   "hint": "in a rough voice"
+  },
+  {
+   "word": "resounded",
+   "hint": "echoed loudly"
+  },
+  {
+   "word": "nursemaid",
+   "hint": "childcare servant"
+  },
+  {
+   "word": "assented",
+   "hint": "agreed"
+  },
+  {
+   "word": "contemptuously",
+   "hint": "scornfully"
+  },
+  {
+   "word": "crimson-vetch",
+   "hint": "red wild pea flower"
+  },
+  {
+   "word": "reproached",
+   "hint": "blamed oneself"
+  },
+  {
+   "word": "squalls",
+   "hint": "sudden violent gusts"
+  },
+  {
+   "word": "landward",
+   "hint": "towards the land"
+  },
+  {
+   "word": "alighted",
+   "hint": "got off"
+  },
+  {
+   "word": "clambering",
+   "hint": "climbing awkwardly"
+  },
+  {
+   "word": "scampering",
+   "hint": "running playfully"
+  },
+  {
+   "word": "clamber",
+   "hint": "climb up"
+  },
+  {
+   "word": "perching",
+   "hint": "resting on edge"
+  },
+  {
+   "word": "furtively",
+   "hint": "secretly and slyly"
+  },
+  {
+   "word": "slanting",
+   "hint": "sloping diagonally"
+  },
+  {
+   "word": "schoolroom",
+   "hint": "classroom"
+  },
+  {
+   "word": "undercurrents",
+   "hint": "hidden deep currents"
+  },
+  {
+   "word": "groundswell",
+   "hint": "heavy ocean swell"
+  },
+  {
+   "word": "scornful",
+   "hint": "mocking and disdainful"
+  },
+  {
+   "word": "billows",
+   "hint": "large rolling waves"
+  },
+  {
+   "word": "ejaculated",
+   "hint": "exclaimed suddenly"
+  },
+  {
+   "word": "drenching",
+   "hint": "soaking wet"
+  },
+  {
+   "word": "uneasily",
+   "hint": "nervously"
+  },
+  {
+   "word": "clambered",
+   "hint": "climbed over"
+  },
+  {
+   "word": "ruffian",
+   "hint": "brutal criminal"
+  },
+  {
+   "word": "moping",
+   "hint": "brooding gloomily"
+  },
+  {
+   "word": "shivered",
+   "hint": "trembled with fear"
+  },
+  {
+   "word": "blinkers",
+   "hint": "horse eye flaps"
+  },
+  {
+   "word": "breathlessly",
+   "hint": "out of breath"
+  },
+  {
+   "word": "rippled",
+   "hint": "flowed in ripples"
+  },
+  {
+   "word": "brambles",
+   "hint": "prickly shrubs"
+  },
+  {
+   "word": "mantelpiece",
+   "hint": "fireplace shelf"
+  },
+  {
+   "word": "springy",
+   "hint": "bouncy turf"
+  },
+  {
+   "word": "schoolmates",
+   "hint": "fellow students"
+  },
+  {
+   "word": "daresay",
+   "hint": "think it likely"
+  },
+  {
+   "word": "skilfully",
+   "hint": "expertly"
+  },
+  {
+   "word": "chine",
+   "hint": "deep narrow ravine"
+  },
+  {
+   "word": "crags",
+   "hint": "steep rugged rocks"
+  },
+  {
+   "word": "fronds",
+   "hint": "leafy fern branches"
+  },
+  {
+   "word": "rooks",
+   "hint": "rocky caverns"
+  },
+  {
+   "word": "mastiff",
+   "hint": "large watchdog"
+  },
+  {
+   "word": "coaxed",
+   "hint": "persuaded gently"
+  },
+  {
+   "word": "asunder",
+   "hint": "apart"
+  },
+  {
+   "word": "jutting",
+   "hint": "sticking out"
+  },
+  {
+   "word": "humbug",
+   "hint": "nonsense or deceit"
+  },
+  {
+   "word": "tangles",
+   "hint": "thick clusters"
+  },
+  {
+   "word": "chink",
+   "hint": "narrow opening"
+  },
+  {
+   "word": "scoundrels",
+   "hint": "dishonest villains"
+  },
+  {
+   "word": "tendrils",
+   "hint": "climbing stems"
+  },
+  {
+   "word": "roused",
+   "hint": "awakened"
+  },
+  {
+   "word": "crevice",
+   "hint": "narrow crack"
+  },
+  {
+   "word": "undertone",
+   "hint": "low muted voice"
+  },
+  {
+   "word": "bewilderment",
+   "hint": "complete confusion"
+  },
+  {
+   "word": "jiffy",
+   "hint": "very short time"
+  },
+  {
+   "word": "growled",
+   "hint": "spoke angrily"
+  },
+  {
+   "word": "tiptoe",
+   "hint": "on toe tips"
+  },
+  {
+   "word": "scrumptious",
+   "hint": "delightful"
+  },
+  {
+   "word": "greyish",
+   "hint": "grey in color"
+  },
+  {
+   "word": "implored",
+   "hint": "begged earnestly"
+  },
+  {
+   "word": "unaccountable",
+   "hint": "strange and odd"
+  },
+  {
+   "word": "shrieks",
+   "hint": "shrill screams"
+  },
+  {
+   "word": "honeysuckle",
+   "hint": "sweet climbing vine"
+  },
+  {
+   "word": "undercurrent",
+   "hint": "hidden sea current"
+  },
+  {
+   "word": "bade",
+   "hint": "wished farewell"
+  },
+  {
+   "word": "uplifted",
+   "hint": "raised high"
+  },
+  {
+   "word": "ruffles",
+   "hint": "frilled lace cuffs"
+  },
+  {
+   "word": "tumult",
+   "hint": "loud confused noise"
+  },
+  {
+   "word": "homeward",
+   "hint": "towards home"
+  },
+  {
+   "word": "mended",
+   "hint": "repaired"
+  },
+  {
+   "word": "foresaw",
+   "hint": "predicted ahead"
+  },
+  {
+   "word": "shipwrecked",
+   "hint": "marooned by wreck"
+  },
+  {
+   "word": "disagreeable",
+   "hint": "unpleasant"
+  },
+  {
+   "word": "hastened",
+   "hint": "hurried quickly"
+  },
+  {
+   "word": "crouched",
+   "hint": "bent down low"
+  },
+  {
+   "word": "recesses",
+   "hint": "hidden inner parts"
+  },
+  {
+   "word": "thunderous",
+   "hint": "like loud thunder"
+  },
+  {
+   "word": "omens",
+   "hint": "prophetic signs"
+  },
+  {
+   "word": "gleefully",
+   "hint": "with joyful glee"
+  },
+  {
+   "word": "groped",
+   "hint": "searched blindly"
+  },
+  {
+   "word": "conveyance",
+   "hint": "transport vehicle"
+  },
+  {
    "word": "tenanted",
    "hint": "occupied"
   },
   {
-   "word": "ejaculated",
-   "hint": "exclaimed"
-  },
-  {
    "word": "recollection",
    "hint": "memory"
-  },
-  {
-   "word": "conveyance",
-   "hint": "vehicle"
-  },
-  {
-   "word": "portmanteaux",
-   "hint": "suitcases"
-  },
-  {
-   "word": "crotchets",
-   "hint": "odd habits"
   }
  ]
 }

@@ -97,12 +97,180 @@
  ],
  "glossary": [
   {
+   "word": "front",
+   "hint": "foremost part"
+  },
+  {
+   "word": "matter",
+   "hint": "physical substance"
+  },
+  {
+   "word": "Colonel",
+   "hint": "military officer"
+  },
+  {
+   "word": "GOVERNESS",
+   "hint": "private tutor"
+  },
+  {
+   "word": "armed",
+   "hint": "holding weapons"
+  },
+  {
+   "word": "neutrality",
+   "hint": "non-alignment"
+  },
+  {
    "word": "monosyllable",
-   "hint": "one-word reply"
+   "hint": "single-syllable word"
+  },
+  {
+   "word": "career",
+   "hint": "profession"
+  },
+  {
+   "word": "sport",
+   "hint": "recreation"
+  },
+  {
+   "word": "grievance",
+   "hint": "complaint"
+  },
+  {
+   "word": "urgent",
+   "hint": "pressing"
+  },
+  {
+   "word": "bareback",
+   "hint": "without a saddle"
+  },
+  {
+   "word": "paddock",
+   "hint": "small pasture"
+  },
+  {
+   "word": "potting",
+   "hint": "shooting"
+  },
+  {
+   "word": "stables",
+   "hint": "horse buildings"
+  },
+  {
+   "word": "stiffly",
+   "hint": "rigidly"
+  },
+  {
+   "word": "student",
+   "hint": "learner"
+  },
+  {
+   "word": "scholar",
+   "hint": "learned person"
   },
   {
    "word": "susceptibility",
    "hint": "tendency"
+  },
+  {
+   "word": "melancholy",
+   "hint": "sadness"
+  },
+  {
+   "word": "insinuation",
+   "hint": "hint"
+  },
+  {
+   "word": "catapult",
+   "hint": "slingshot"
+  },
+  {
+   "word": "freckled",
+   "hint": "spotted"
+  },
+  {
+   "word": "mastiff",
+   "hint": "large dog"
+  },
+  {
+   "word": "advertisement",
+   "hint": "public notice"
+  },
+  {
+   "word": "poaching",
+   "hint": "illegal hunting"
+  },
+  {
+   "word": "trout",
+   "hint": "freshwater fish"
+  },
+  {
+   "word": "motor",
+   "hint": "automobile"
+  },
+  {
+   "word": "storeroom",
+   "hint": "storage room"
+  },
+  {
+   "word": "delinquents",
+   "hint": "rule-breakers"
+  },
+  {
+   "word": "awkwardness",
+   "hint": "clumsiness"
+  },
+  {
+   "word": "UNDESIRABLE",
+   "hint": "unwanted"
+  },
+  {
+   "word": "apologetic",
+   "hint": "regretful"
+  },
+  {
+   "word": "relapsed",
+   "hint": "slipped back"
+  },
+  {
+   "word": "trembling",
+   "hint": "shaking"
+  },
+  {
+   "word": "ballooning",
+   "hint": "airship flight"
+  },
+  {
+   "word": "buckshot",
+   "hint": "small lead pellets"
+  },
+  {
+   "word": "blotch",
+   "hint": "a red mark"
+  },
+  {
+   "word": "philologian",
+   "hint": "a scholar of words"
+  },
+  {
+   "word": "forebodings",
+   "hint": "dreadful feelings"
+  },
+  {
+   "word": "vouchsafed",
+   "hint": "granted or revealed"
+  },
+  {
+   "word": "tartly",
+   "hint": "sharp in tone"
+  },
+  {
+   "word": "blotchy",
+   "hint": "having red patches"
+  },
+  {
+   "word": "credulity",
+   "hint": "tendency to believe"
   }
  ]
 }

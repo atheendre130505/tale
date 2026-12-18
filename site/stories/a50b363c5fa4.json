@@ -35,24 +35,360 @@
  ],
  "glossary": [
   {
+   "word": "sweet-dispositioned",
+   "hint": "kindly nature"
+  },
+  {
+   "word": "anyrate",
+   "hint": "in any case"
+  },
+  {
+   "word": "schoolfellows",
+   "hint": "fellow students"
+  },
+  {
+   "word": "peevishly",
+   "hint": "irritably"
+  },
+  {
    "word": "trellised",
-   "hint": "lattice framework"
+   "hint": "latticed structure"
+  },
+  {
+   "word": "sulkily",
+   "hint": "resentfully"
+  },
+  {
+   "word": "hastiness",
+   "hint": "impulsiveness"
+  },
+  {
+   "word": "homewards",
+   "hint": "toward home"
+  },
+  {
+   "word": "rabbit-hutches",
+   "hint": "rabbit cages"
+  },
+  {
+   "word": "forenoon",
+   "hint": "morning"
+  },
+  {
+   "word": "babyish",
+   "hint": "childish"
+  },
+  {
+   "word": "piteous",
+   "hint": "sorrowful"
+  },
+  {
+   "word": "good-naturedly",
+   "hint": "kindly"
+  },
+  {
+   "word": "gipsies",
+   "hint": "nomadic people"
+  },
+  {
+   "word": "vexation",
+   "hint": "annoyance"
+  },
+  {
+   "word": "sulks",
+   "hint": "bad mood"
+  },
+  {
+   "word": "stoutly",
+   "hint": "bravely"
+  },
+  {
+   "word": "reproof",
+   "hint": "scolding"
+  },
+  {
+   "word": "bagatelle",
+   "hint": "cue game"
+  },
+  {
+   "word": "interposed",
+   "hint": "intervened"
   },
   {
    "word": "arbour",
-   "hint": "shaded garden spot"
+   "hint": "shaded bower"
+  },
+  {
+   "word": "vexatious",
+   "hint": "annoying"
+  },
+  {
+   "word": "schoolroom",
+   "hint": "study room"
+  },
+  {
+   "word": "sulky",
+   "hint": "moody"
+  },
+  {
+   "word": "jugglers",
+   "hint": "street artists"
+  },
+  {
+   "word": "downcast",
+   "hint": "dejected"
+  },
+  {
+   "word": "futurity",
+   "hint": "the future"
+  },
+  {
+   "word": "fluttered",
+   "hint": "flapped wings"
+  },
+  {
+   "word": "trowel",
+   "hint": "gardening tool"
+  },
+  {
+   "word": "slyly",
+   "hint": "secretly"
+  },
+  {
+   "word": "forbearance",
+   "hint": "patience"
+  },
+  {
+   "word": "daresay",
+   "hint": "suspect so"
+  },
+  {
+   "word": "simpleton",
+   "hint": "foolish person"
+  },
+  {
+   "word": "wistfully",
+   "hint": "yearningly"
+  },
+  {
+   "word": "scowl",
+   "hint": "angry look"
+  },
+  {
+   "word": "solemnity",
+   "hint": "seriousness"
+  },
+  {
+   "word": "trembled",
+   "hint": "shook"
+  },
+  {
+   "word": "inoffensive",
+   "hint": "harmless"
+  },
+  {
+   "word": "tuft",
+   "hint": "small bunch"
+  },
+  {
+   "word": "clasped",
+   "hint": "hugged tightly"
+  },
+  {
+   "word": "vexing",
+   "hint": "annoying"
+  },
+  {
+   "word": "droll",
+   "hint": "amusingly odd"
+  },
+  {
+   "word": "gratified",
+   "hint": "pleased"
+  },
+  {
+   "word": "mirth",
+   "hint": "laughter"
+  },
+  {
+   "word": "muslin",
+   "hint": "light fabric"
+  },
+  {
+   "word": "gipsy",
+   "hint": "nomadic"
+  },
+  {
+   "word": "disobedient",
+   "hint": "defiant"
+  },
+  {
+   "word": "tormenting",
+   "hint": "harassing"
+  },
+  {
+   "word": "bade",
+   "hint": "ordered"
+  },
+  {
+   "word": "grieved",
+   "hint": "made sad"
+  },
+  {
+   "word": "sixpence",
+   "hint": "old coin"
+  },
+  {
+   "word": "sneer",
+   "hint": "mocking smile"
+  },
+  {
+   "word": "mumbled",
+   "hint": "spoke unclearly"
+  },
+  {
+   "word": "disagreeable",
+   "hint": "unpleasant"
+  },
+  {
+   "word": "hastened",
+   "hint": "hurried"
+  },
+  {
+   "word": "bridle",
+   "hint": "head harness"
+  },
+  {
+   "word": "tabby",
+   "hint": "striped cat"
+  },
+  {
+   "word": "vexed",
+   "hint": "irritated"
+  },
+  {
+   "word": "stagger",
+   "hint": "lurch clumsily"
+  },
+  {
+   "word": "scolding",
+   "hint": "reprimand"
+  },
+  {
+   "word": "sawdust",
+   "hint": "wood scraps"
+  },
+  {
+   "word": "ramble",
+   "hint": "long walk"
+  },
+  {
+   "word": "nibble",
+   "hint": "take bites"
+  },
+  {
+   "word": "brightened",
+   "hint": "lit up"
+  },
+  {
+   "word": "clenched",
+   "hint": "tightly closed"
+  },
+  {
+   "word": "skilful",
+   "hint": "expert"
+  },
+  {
+   "word": "peeping",
+   "hint": "looking out"
+  },
+  {
+   "word": "trifle",
+   "hint": "small matter"
+  },
+  {
+   "word": "torrents",
+   "hint": "heavy downpour"
+  },
+  {
+   "word": "whims",
+   "hint": "caprices"
+  },
+  {
+   "word": "persevere",
+   "hint": "persist"
+  },
+  {
+   "word": "rejoicing",
+   "hint": "celebration"
+  },
+  {
+   "word": "displeased",
+   "hint": "upset"
+  },
+  {
+   "word": "encampment",
+   "hint": "camp setup"
+  },
+  {
+   "word": "fluttering",
+   "hint": "flapping"
+  },
+  {
+   "word": "unkind",
+   "hint": "mean"
+  },
+  {
+   "word": "graze",
+   "hint": "feed on grass"
+  },
+  {
+   "word": "puss",
+   "hint": "affectionate term"
+  },
+  {
+   "word": "exclaimed",
+   "hint": "cried out"
+  },
+  {
+   "word": "shiver",
+   "hint": "quake"
+  },
+  {
+   "word": "banish",
+   "hint": "dismiss"
+  },
+  {
+   "word": "gratifying",
+   "hint": "rewarding"
+  },
+  {
+   "word": "frighten",
+   "hint": "scare"
+  },
+  {
+   "word": "spied",
+   "hint": "spotted"
+  },
+  {
+   "word": "wayward",
+   "hint": "wilful"
+  },
+  {
+   "word": "amuse",
+   "hint": "entertain"
+  },
+  {
+   "word": "fancied",
+   "hint": "imagined"
+  },
+  {
+   "word": "grandmamma",
+   "hint": "a grandmother"
   },
   {
    "word": "fleece",
    "hint": "sheep's wool"
-  },
-  {
-   "word": "wayward",
-   "hint": "headstrong, fickle"
-  },
-  {
-   "word": "vexation",
-   "hint": "annoyance or anger"
   },
   {
    "word": "dismay",
@@ -61,22 +397,6 @@
   {
    "word": "provoking",
    "hint": "causing annoyance"
-  },
-  {
-   "word": "vexatious",
-   "hint": "causing annoyance"
-  },
-  {
-   "word": "bagatelle",
-   "hint": "a table game"
-  },
-  {
-   "word": "ramble",
-   "hint": "a long walk"
-  },
-  {
-   "word": "simpleton",
-   "hint": "a foolish person"
   },
   {
    "word": "unearthed",
@@ -93,10 +413,6 @@
   {
    "word": "hutches",
    "hint": "animal cages"
-  },
-  {
-   "word": "stoutly",
-   "hint": "bravely, firmly"
   }
  ]
 }

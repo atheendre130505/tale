@@ -1,7 +1,7 @@
 """Tale: 30 random public-domain novels and stories a day, up to 300 pages, each with a summary. Nothing is rated.
 
   1. find      English fiction from Project Gutenberg's catalogue, in a random order that changes every day
-  2. measure   length: plain counting, no AI (checks.py); over 300 pages is left out
+  2. measure   length, reading ease, rare words: plain counting, no AI (checks.py); strict limits to start
   3. describe  a summary from Open Library, or written by Gemini when there is none; genre and word hints from
                Gemini; any summary that gives things away is rewritten, or the book left out (describe.py)
   4. shelf     the day's 30 replace yesterday's in Discover
@@ -11,7 +11,9 @@ Run:   python pipeline/build.py              today's 30 (does nothing if they're
 Keys:  GEMINI_API_KEY (and/or GROQ_API_KEY), in the environment or in .env
 
 Writes site/shelf.json (Discover), site/stories/<id>.json (each book's text and hints) and library/seen.json (every
-book looked at, so none comes round twice). A book's text stays KEEP_DAYS after it leaves Discover; books you added
+book looked at). A book shown before can come back after AGAIN_DAYS; one left out never does, nor another edition of
+a book already looked at (same title and author under another number). Books you read or discard are recorded in your
+browser, which never shows or downloads them again; that's why 40 are prepared for a Discover of 30. A book's text stays KEEP_DAYS after it leaves Discover; books you added
 to your library are also kept in your browser, so they stay readable after that.
 """
 import argparse
@@ -42,9 +44,11 @@ SEEN = ROOT / "library" / "seen.json"
 SHELF = ROOT / "site" / "shelf.json"
 STORIES = ROOT / "site" / "stories"
 WPM = 240                               # silent reading speed for fiction
-PER_DAY = 30                            # books in Discover
+PER_DAY = 40                            # books prepared a day: Discover shows the first 30 you haven't read or discarded
+AGAIN_DAYS = 30                         # a book shown before may come back after this long
 LOOK_LIMIT = 300                        # books downloaded in one run at most
 KEEP_DAYS = 14
+NOT_FICTION = re.compile(r"histor|biograph|memoir|essay|poe|non-?fiction|travel|sermon|reference|textbook|drama|play", re.I)
 
 
 def load(path, default):
@@ -86,16 +90,39 @@ def main():
     seen = load(SEEN, {"stories": {}})
     shelf = load(SHELF, {"stories": []})
     today = dt.date.today().isoformat()
-    if not a.dry and shelf.get("date") == today and len(shelf["stories"]) >= PER_DAY:
-        print("today's books are already in Discover")
-        return
     if not a.dry:
         llm.pool()                                               # stop now if no key works
     todays = [c for c in shelf["stories"] if shelf.get("date") == today]   # a stopped run carries on
+    if not a.dry:                                                # limits changed since: today's books are checked again
+        for c in list(todays):
+            r = seen["stories"].get(c["id"], {})
+            why = verdict(r) if "ease" in r else None
+            if why:
+                todays.remove(c)
+                r.update(cut="checks", why=why)
+                (STORIES / f"{c['id']}.json").unlink(missing_ok=True)
+                print(f"  out now: {why}: {c['title']}")
+            else:
+                c.update(ease=r.get("ease"), rare=r.get("rare"))
+        if len(todays) >= PER_DAY:
+            write(SHELF, {"date": today, "stories": todays})
+            write(SEEN, seen)
+            print("today's books are already in Discover")
+            return
     looked = misses = 0
+    plain = lambda t: re.sub(r"\W", "", (t or "").lower())
+    known = {(plain(r.get("title")), plain(r.get("author"))) for r in seen["stories"].values() if r.get("title")}
 
-    def fresh(key):
-        return story_id(key) not in seen["stories"]
+    again = (dt.date.fromisoformat(today) - dt.timedelta(days=AGAIN_DAYS)).isoformat()
+    in_shelf = {c["id"] for c in todays}
+
+    def fresh(key, title="", author=""):
+        """New, or shown over a month ago. Read and discarded books are known only to your browser, which skips them
+        (and never downloads them); left-out books (too long, dense, no clean summary) never come back."""
+        r = seen["stories"].get(story_id(key))
+        if r:
+            return r.get("cut") == "" and r.get("shown", r.get("date", "")) < again and story_id(key) not in in_shelf
+        return (plain(tidy_title(title)), plain(author)) not in known
 
     def skip(key, why):
         seen["stories"][story_id(key)] = {"key": key, "cut": "find", "why": why, "date": today}
@@ -122,6 +149,11 @@ def main():
         except RuntimeError as e:                                 # no model answering
             print("stopping:", str(e)[:140], llm.problems)
             break
+        if NOT_FICTION.search(d["genre"]) and not re.search(r"fiction|novel|stor", d["genre"], re.I):
+            print(f"  left out (not fiction: {d['genre']}): {title}")
+            seen["stories"][sid] = {**rec, "cut": "checks", "why": f"not fiction ({d['genre']})"}
+            write(SEEN, seen)
+            continue
         if not d["summary"]:
             misses += 1
             print(f"  left out (no summary without spoilers): {title}")
@@ -132,10 +164,12 @@ def main():
             write(SEEN, seen)
             continue
         misses = 0
+        known.add((plain(title), plain(s["author"])))
         seen["stories"][sid] = {**rec, "cut": "", "shown": today, "summary": d["summary"], "summary_from": d["source"], "genre": d["genre"]}
         write(STORIES / f"{sid}.json", {"sections": to_sections(s["blocks"]), "glossary": d["hints"]})
         todays.append({"id": sid, "title": title, "summary": d["summary"], "genre": d["genre"],
-                       "minutes": max(1, round(m["words"] / WPM)), "pages": max(1, round(m["words"] / 300)), "added": today})
+                       "minutes": max(1, round(m["words"] / WPM)), "pages": max(1, round(m["words"] / 300)),
+                       "ease": m["ease"], "rare": m["rare"], "added": today})
         print(f"  {len(todays):2}. {d['genre'] or '?':18.18} | {d['source']:12} | {title}", flush=True)
         if len(todays) == PER_DAY or len(todays) % 5 == 0:       # saved as we go: a stopped run loses little
             write(SHELF, {"date": today, "stories": todays})

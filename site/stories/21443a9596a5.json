@@ -22,36 +22,232 @@
  ],
  "glossary": [
   {
-   "word": "stimulus",
-   "hint": "trigger"
+   "word": "drowsed",
+   "hint": "slept lightly"
   },
   {
-   "word": "abhorrence",
-   "hint": "hatred"
+   "word": "unflexed",
+   "hint": "straightened out"
+  },
+  {
+   "word": "good-naturedly",
+   "hint": "kindly"
+  },
+  {
+   "word": "unendurable",
+   "hint": "unbearable"
   },
   {
    "word": "insuperable",
    "hint": "unbeatable"
   },
   {
-   "word": "hysterical",
-   "hint": "panicked"
+   "word": "inescapably",
+   "hint": "unavoidably"
+  },
+  {
+   "word": "feebly",
+   "hint": "weakly"
+  },
+  {
+   "word": "abhorrence",
+   "hint": "hatred and disgust"
+  },
+  {
+   "word": "inadvisable",
+   "hint": "unwise"
+  },
+  {
+   "word": "whirled",
+   "hint": "spun around quickly"
+  },
+  {
+   "word": "wrinkling",
+   "hint": "creasing up"
+  },
+  {
+   "word": "imperfectly",
+   "hint": "defectively"
+  },
+  {
+   "word": "ached",
+   "hint": "pained dully"
+  },
+  {
+   "word": "savoring",
+   "hint": "enjoying fully"
+  },
+  {
+   "word": "unblemished",
+   "hint": "flawless"
   },
   {
    "word": "overwrought",
-   "hint": "very stressed"
+   "hint": "extremely excited"
   },
   {
-   "word": "derelict",
-   "hint": "abandoned"
+   "word": "creak",
+   "hint": "squeaking sound"
   },
   {
-   "word": "discrepancy",
-   "hint": "difference"
+   "word": "unhurt",
+   "hint": "uninjured"
+  },
+  {
+   "word": "blurted",
+   "hint": "spoke impulsively"
+  },
+  {
+   "word": "bewilderment",
+   "hint": "confusion"
+  },
+  {
+   "word": "constricted",
+   "hint": "tightened"
+  },
+  {
+   "word": "exasperation",
+   "hint": "annoyance"
+  },
+  {
+   "word": "hoarse",
+   "hint": "rough-sounding"
+  },
+  {
+   "word": "retrace",
+   "hint": "go back over"
+  },
+  {
+   "word": "handiwork",
+   "hint": "creation"
+  },
+  {
+   "word": "glandular",
+   "hint": "hormonal"
+  },
+  {
+   "word": "reconstructing",
+   "hint": "rebuilding"
+  },
+  {
+   "word": "creaking",
+   "hint": "squeaking"
+  },
+  {
+   "word": "maimed",
+   "hint": "injured badly"
+  },
+  {
+   "word": "normalcy",
+   "hint": "state of health"
+  },
+  {
+   "word": "intonation",
+   "hint": "tone of voice"
+  },
+  {
+   "word": "strangling",
+   "hint": "choking"
+  },
+  {
+   "word": "astonishment",
+   "hint": "surprise"
   },
   {
    "word": "supple",
    "hint": "flexible"
+  },
+  {
+   "word": "cheekbones",
+   "hint": "facial bones"
+  },
+  {
+   "word": "trifle",
+   "hint": "small matter"
+  },
+  {
+   "word": "exuberant",
+   "hint": "overly joyful"
+  },
+  {
+   "word": "inferiority",
+   "hint": "feeling lesser"
+  },
+  {
+   "word": "ugliness",
+   "hint": "unattractiveness"
+  },
+  {
+   "word": "sedative",
+   "hint": "calming drug"
+  },
+  {
+   "word": "inaccuracies",
+   "hint": "errors"
+  },
+  {
+   "word": "drool",
+   "hint": "salivate over"
+  },
+  {
+   "word": "unsatisfactory",
+   "hint": "disappointing"
+  },
+  {
+   "word": "excitedly",
+   "hint": "with great eagerness"
+  },
+  {
+   "word": "bandages",
+   "hint": "medical wraps"
+  },
+  {
+   "word": "adrift",
+   "hint": "floating aimlessly"
+  },
+  {
+   "word": "hairline",
+   "hint": "edge of hair"
+  },
+  {
+   "word": "derelict",
+   "hint": "abandoned wreck"
+  },
+  {
+   "word": "tingling",
+   "hint": "prickling feeling"
+  },
+  {
+   "word": "shudder",
+   "hint": "tremble in disgust"
+  },
+  {
+   "word": "dizziness",
+   "hint": "lightheadedness"
+  },
+  {
+   "word": "resonant",
+   "hint": "deep and clear"
+  },
+  {
+   "word": "awoke",
+   "hint": "woke up"
+  },
+  {
+   "word": "crept",
+   "hint": "moved quietly"
+  },
+  {
+   "word": "stimulus",
+   "hint": "trigger"
+  },
+  {
+   "word": "hysterical",
+   "hint": "panicked"
+  },
+  {
+   "word": "discrepancy",
+   "hint": "difference"
   }
  ]
 }

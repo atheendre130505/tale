@@ -14,7 +14,7 @@
     }).join("");
   }
 
-  // A hint is shown once per story, on the first use of the word, and never when it would say the same thing twice:
+  // A hint is shown on the first use of the word in each part of the story (the caller passes one `used` per part), and never when it would say the same thing twice:
   // the hint repeats the word, or the text right after the word already explains it ("deficit (the gap…)").
   const EXPLAINED = /^\W{0,3}(\(|—|–| - |, (which|meaning|or|i\.e\.|that is)\b|: )/i;
   function gloss(html, list, used) {
