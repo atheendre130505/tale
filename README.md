@@ -7,6 +7,7 @@ It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add t
 
 ## Using it
 - **Reading:** your place is remembered. A long novel comes a stretch at a time, with **Continue** at the end of each.
+- **Line by line:** one notch of the mouse wheel, or an up/down arrow key, moves the reading ruler exactly one line.
 - **Word Wise:** small meanings above anything that could make you pause: less common words, old phrases, and who each
   character is (without giving the story away). Select any other word for its dictionary meaning.
 - **Stop this book:** *Not for me* or *Already read it*. The next book opens.

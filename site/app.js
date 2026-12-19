@@ -221,7 +221,7 @@ function showStretch(i) {
   const part = sections.slice(from, to), low = part.map(b => b.toLowerCase()), all = low.join("\n");
   const gl = glossary.filter(g => all.includes(g.word.toLowerCase()));
   const used = [], PART = 4;                                // a hint shows again every PART sections (~4 pages)
-  R.i = i;
+  R.i = i; walk.line = null;
   app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div><div class="mid"></div>
       <button class="linkbtn" data-act="ask">Stop this book</button><a class="linkbtn" href="#/history">History</a>
       <a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>
@@ -267,7 +267,8 @@ function goStretch(i) {
   const back = i < R.i;
   showStretch(i);
   R.settle = 0;
-  scrollTo(0, back ? Math.max(0, $(".end").getBoundingClientRect().top + scrollY - innerHeight) : 0);
+  walk.line = null;
+  if (back) { const l = textLines(); toLine(l.at(-1)); } else firstLine();
   R.p.place = back ? placeNow() : { k: R.cuts[i], f: 0 };
   R.p.t = Date.now(); save(); sync.soon();
 }
@@ -282,18 +283,73 @@ const barBottom = () => ($(".bar")?.getBoundingClientRect().bottom || 0);
 const dockTop = () => ($(".dock")?.getBoundingClientRect().top || innerHeight);
 const clampRuler = (top, h = rulerH || S.settings.fs * 1.7) => Math.min(Math.max(barBottom(), top), dockTop() - h - 8);
 const rulerTopPx = () => clampRuler(innerHeight * (S.settings.rulerPos ?? 0.3));
-let rulerH = 0;
+let rulerH = 0, rulerNow = 0;                              // rulerNow: where the band is at this moment
 function setRulerTop(top = rulerTopPx(), h = rulerH) {
+  rulerNow = top;
   const r = document.documentElement.style;
   r.setProperty("--ruler-top", top + "px");
   if (h) r.setProperty("--ruler-h", h + "px");
 }
-addEventListener("resize", () => setRulerTop());
-function scrollToEl(el) {
-  if (!el) return;
-  const y = el.getBoundingClientRect().top + scrollY - rulerTopPx() + 4;
-  scrollTo({ top: Math.max(0, y), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+
+// Line by line: the band is always on a line of text, never between two. One notch of the mouse wheel (or an up/down
+// arrow key) is one line. The page moves under the band, except near its top and bottom, where the band moves instead.
+let walk = { line: null, to: 0, raf: 0, own: 0, acc: 0 };
+function textLines() {                                     // every line of the stretch: y in the page, and its height
+  const out = [];
+  for (const el of document.querySelectorAll(".story > h1, #thread p, #thread li, #thread blockquote, .tbc")) {
+    const r = el.getBoundingClientRect(), lh = parseFloat(getComputedStyle(el).lineHeight) || r.height;
+    const n = Math.max(1, Math.round(r.height / lh)), h = r.height / n;
+    for (let j = 0; j < n; j++) out.push({ y: r.top + scrollY + j * h, h });
+  }
+  return out;
 }
+const nearest = (lines, y) => lines.reduce((m, l, i) => Math.abs(l.y - y) < Math.abs(lines[m].y - y) ? i : m, 0);
+function toLine(l, smooth) {                               // scroll so this line is in the band, then put the band on it
+  if (!l) return;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const to = Math.round(Math.min(max, Math.max(0, l.y - clampRuler(innerHeight * (S.settings.rulerPos ?? 0.3), l.h))));
+  const from = scrollY, top = l.y - to, top0 = rulerNow, h0 = rulerH, t0 = performance.now();
+  cancelAnimationFrame(walk.raf);
+  walk.line = l; rulerH = l.h;
+  const at = k => { walk.own = Date.now() + 250; scrollTo(0, from + (to - from) * k); walk.to = scrollY; setRulerTop(top0 + (top - top0) * k, h0 + (l.h - h0) * k); };
+  if (!smooth || matchMedia("(prefers-reduced-motion: reduce)").matches) return at(1);
+  const step = now => { const k = Math.min(1, Math.max(0, (now - t0) / 90)); at(1 - (1 - k) ** 2); if (k < 1) walk.raf = requestAnimationFrame(step); };
+  walk.raf = requestAnimationFrame(step);
+}
+function stepLines(n) {
+  const lines = textLines();
+  if (!lines.length) return;
+  if (Math.abs(scrollY - walk.to) > 2) walk.line = null;    // the page was moved some other way since
+  const i = nearest(lines, walk.line ? walk.line.y : scrollY + rulerNow);
+  toLine(lines[Math.min(lines.length - 1, Math.max(0, i + n))], true);
+}
+function settle() {                                        // after any other scrolling (touch, scrollbar, resizing)
+  if (!R) return;
+  const lines = textLines(), l = lines[nearest(lines, scrollY + rulerTopPx())];
+  if (l) { walk.line = l; rulerH = l.h; setRulerTop(Math.max(barBottom(), l.y - scrollY), l.h); }
+}
+document.addEventListener("wheel", e => {
+  if (!R || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.target.closest("#dict, #ask")) return;
+  e.preventDefault();
+  closeDict();
+  const d = e.deltaMode === 1 ? e.deltaY * 34 : e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY;
+  if (Math.abs(d) >= 50) { walk.acc = 0; return stepLines(Math.sign(d) * Math.max(1, Math.round(Math.abs(d) / 120))); }
+  if (walk.acc * d < 0) walk.acc = 0;                      // a touchpad sends many small moves: add them up to a line
+  walk.acc += d;
+  const n = Math.trunc(walk.acc / 40);
+  if (n) { walk.acc -= n * 40; stepLines(n); }
+}, { passive: false });
+document.addEventListener("keydown", e => {
+  if (!R || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+  e.preventDefault(); stepLines(e.key === "ArrowDown" ? 1 : -1);
+});
+let settleT;
+addEventListener("scroll", () => {
+  if (!R || Date.now() < walk.own) return;
+  walk.line = null; clearTimeout(settleT); settleT = setTimeout(settle, 120);
+}, { passive: true });
+addEventListener("resize", () => { setRulerTop(); walk.line = null; clearTimeout(settleT); settleT = setTimeout(settle, 200); });
+
 function lineRectAt(x, y) {
   const range = document.caretRangeFromPoint?.(x, y) ||
     (() => { const p = document.caretPositionFromPoint?.(x, y); if (!p) return null; const r = document.createRange(); r.setStart(p.offsetNode, p.offset); return r; })();
@@ -316,12 +372,12 @@ document.addEventListener("click", e => {
   const lh = line?.h || S.settings.fs * 1.7;
   const top = clampRuler(line ? line.top : e.clientY - lh / 2, lh);
   rulerH = lh; S.settings.rulerPos = top / innerHeight;
-  save(); setRulerTop(top, lh);
+  save(); setRulerTop(top, lh); settle();
 });
 
 // remember exactly where you are, measured at the ruler line, so reopening puts you back on the same line
 function placeNow() {
-  const y = rulerTopPx() + 2;
+  const y = rulerNow + 2;
   let best = null;
   for (const el of document.querySelectorAll("#thread .sec")) { if (el.getBoundingClientRect().top <= y) best = el; else break; }
   if (!best) return { k: -1, f: 0 };
@@ -333,22 +389,30 @@ addEventListener("scroll", () => { if (R) { clearTimeout(placeT); placeT = setTi
 function setPlace() {
   if (!R || !document.body.classList.contains("reading") || Date.now() < (R.settle || 0)) return;
   const pl = placeNow(), old = R.p.place;
-  if (old && old.k === pl.k && Math.abs(old.f - pl.f) < 0.02) return;
+  if (old && old.k === pl.k && Math.abs(old.f - pl.f) < 0.005) return;
   R.p.place = pl; R.p.t = Date.now(); save(); sync.soon();
 }
 function leaving() { setPlace(); sync.push(true); }
 addEventListener("pagehide", leaving);
+const again = go => { const was = walk.line; document.fonts?.ready.then(() => { if (walk.line === was) go(); }); };   // unless you've moved
+function firstLine() {                                     // the start of a book or stretch: the band on its first line
+  const go = () => { const p = $("#thread p"); if (p) { const y = p.getBoundingClientRect().top + scrollY, l = textLines(); toLine(l[nearest(l, y)]); } };
+  go(); again(go);
+}
 function restorePlace() {
   const pl = R.p.place;
   R.settle = Date.now() + 1500;
-  if (!pl || pl.k < 0) return;
+  if (!pl || pl.k < 0) return firstLine();
   const i = R.cuts.findLastIndex(c => c <= pl.k);
   if (i !== R.i) showStretch(i);                           // the place is in another stretch of the book
   const sec = $(`[data-sec="${pl.k}"]`);
   if (!sec) return;
-  const go = () => { const r = sec.getBoundingClientRect(); scrollTo(0, Math.max(0, scrollY + r.top + r.height * pl.f - rulerTopPx() - 2)); };
-  go();
-  document.fonts?.ready.then(go);
+  const go = () => {
+    if (!sec.isConnected) return;
+    const r = sec.getBoundingClientRect(), lines = textLines();
+    toLine(lines[nearest(lines, scrollY + r.top + r.height * pl.f - 2)]);
+  };
+  go(); again(go);
 }
 
 // ───────── settings ─────────
