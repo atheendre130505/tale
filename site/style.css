@@ -274,6 +274,7 @@ body.reading .after { padding-bottom:40vh; }
 .hits [data-open]:hover, .hits [data-open]:focus-visible { background:var(--sunk); outline:none; }
 .hits b { display:block; font:600 18px/1.3 var(--font); color:var(--fg); overflow-wrap:anywhere; }
 .hits span { font:13px/1.5 var(--ui); color:var(--dim); }
+.hits .check { display:block; } .hits .check.bad { color:var(--acc); }
 #busy { text-align:center; font-size:12.5px; }
 @media (max-width:520px) { .bar .linkbtn { padding:8px 7px; } #busy { display:none; } }
 
