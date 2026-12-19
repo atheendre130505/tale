@@ -1,5 +1,5 @@
-// Tale — one book at a time from a hand-picked list. It opens straight into the book; stop or finish it and the next
-// one starts. What you've read or stopped is in History, where any book can be picked up again.
+// Tale — search for a book on Project Gutenberg or Standard Ebooks and read it here, one book at a time. It opens
+// straight into the book you're on. What you've read or stopped is in History, where any book can be picked up again.
 "use strict";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -117,22 +117,27 @@ let SHELF = [], LIST = "";
 async function getJSON(u) { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadShelf() { const d = await getJSON("shelf.json"); SHELF = d.stories; LIST = d.name || ""; }
 const bookURL = id => `stories/${encodeURIComponent(id)}.json`;
-// Only the book you're on is kept on the device, so it opens without a connection; the one before it is deleted.
+const own = id => !/^(pg|se):/.test(id);                  // prepared by the pipeline, text and meanings in site/stories
+// Books you're reading are kept on the device (the ten latest), so they open without a connection; a finished or
+// stopped one is deleted.
+const shelfOf = () => self.caches?.open("tale-books").catch(() => null) ?? Promise.resolve(null);
+const keyOf = id => own(id) ? bookURL(id) : `book/${encodeURIComponent(id)}`;
+async function keepBook(id, data) {
+  const c = await shelfOf();
+  if (!c) return;
+  const open = openBooks().slice(0, 10).map(s => keyOf(s.id)).concat(keyOf(id));
+  for (const k of await c.keys()) if (!open.some(u => k.url.endsWith(u))) await c.delete(k);
+  await c.put(keyOf(id), new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json" } }));
+}
 async function getBook(id) {
-  const c = await self.caches?.open("tale-books").catch(() => null);
-  try {
-    const r = await fetch(bookURL(id), { cache: "no-cache" });
-    if (!r.ok) throw new Error(r.status);
-    if (c) (async () => {
-      for (const k of await c.keys()) if (!k.url.endsWith(bookURL(id))) await c.delete(k);
-      await c.put(bookURL(id), r.clone());
-    })().catch(() => {});
-    return await r.clone().json();
-  } catch (e) {
-    const hit = await c?.match(bookURL(id));
-    if (hit) return hit.json();
-    throw e;
+  const hit = await (await shelfOf())?.match(keyOf(id)).catch(() => null);
+  if (!own(id)) {
+    const d = hit ? await hit.json() : await Book.fetchBook(id, { url: SB, key: SBK });
+    if (!hit) keepBook(id, d).catch(() => {});
+    return d;
   }
+  try { const d = await getJSON(bookURL(id)); keepBook(id, d).catch(() => {}); return d; }
+  catch (e) { if (hit) return hit.json(); throw e; }
 }
 const pkey = s => `book/${s.id}`;
 const prog = s => S.progress[pkey(s)];
@@ -148,47 +153,137 @@ async function route() {
   try {
     if (view === "settings") return renderSettings();
     await loadShelf();
-    return view === "history" ? renderHistory() : await renderReader();
+    if (view === "history") return renderHistory();
+    if (view === "search" || !current()) return await renderSearch();
+    return await renderReader();
   } catch (e) {
-    app.innerHTML = `<div class="col"><div class="empty">Couldn't load the stories.<br><small>${esc(String(e))}</small><br><br><button class="btn" onclick="location.reload()">Try again</button></div></div>`;
+    app.innerHTML = `<div class="col"><div class="empty">Couldn't open this.<br><small>${esc(String(e))}</small><br><br><button class="btn" onclick="location.reload()">Try again</button> <a class="btn" href="#/search">Search</a> <a class="btn" href="#/history">History</a></div></div>`;
   }
 }
 addEventListener("hashchange", route);
 
-// ───────── the list: one book at a time ─────────
+// ───────── one book at a time ─────────
 // How a book was closed travels inside its place, so every device agrees and the newest action wins:
 // "read" (finished here), "before" (already read it) or "stopped". Your place is kept in case you come back.
+// The place also carries the title and author, so any device can show and load a book you searched for.
+const info = s => ({ title: s.title, author: s.author || "", pages: s.pages || 0 });
+function openBooks() {                                     // started and not closed, the latest first
+  return Object.entries(S.progress).filter(([k, p]) => k.startsWith("book/") && p.t && !p.place?.how)
+    .map(([k, p]) => ({ t: p.t, s: SHELF.find(s => s.id === k.slice(5)) || (p.place?.title ? { id: k.slice(5), ...info(p.place) } : null) }))
+    .filter(x => x.s).sort((a, b) => b.t - a.t).map(x => x.s);
+}
+const current = () => openBooks()[0];
 const closed = s => prog(s)?.place?.how;
-// The open book you touched last; otherwise the first in the list you haven't started.
-function current() {
-  const open = SHELF.filter(s => !closed(s));
-  return open.filter(s => prog(s)?.t).sort((a, b) => prog(b).t - prog(a).t)[0] || open[0];
+function openBook(s) {
+  const p = (S.progress[pkey(s)] ||= { done: false }), old = p.place || { k: 0, f: 0 };
+  p.place = old.how && old.how !== "stopped" ? { k: 0, f: 0, ...info(s) } : { k: old.k, f: old.f, ...info(s) };
+  p.t = Date.now();
+  save(); sync.soon(300);
 }
 function closeBook(s, how) {
   const p = (S.progress[pkey(s)] ||= { done: false });
-  p.place = { k: 0, f: 0, ...p.place, how, title: s.title, pages: pages(s) };
+  p.place = { k: 0, f: 0, ...p.place, ...info(s), how };
   p.t = Date.now();
   save(); sync.soon(300);
-}
-function reopen(id) {
-  const p = S.progress[`book/${id}`], { k, f, how } = p.place;
-  p.place = how === "stopped" ? { k, f } : { k: 0, f: 0 };
-  p.t = Date.now();
-  save(); sync.soon(300);
+  shelfOf().then(c => c?.delete(keyOf(s.id))).catch(() => {});
 }
 function history() {                                       // plus what was finished before lists, on this device only
   const now = Object.entries(S.progress).filter(([k, p]) => k.startsWith("book/") && p.place?.how)
-    .map(([k, p]) => ({ id: k.slice(5), title: p.place.title, pages: p.place.pages, how: p.place.how, at: p.t }));
+    .map(([k, p]) => ({ id: k.slice(5), title: p.place.title, author: p.place.author, pages: p.place.pages, how: p.place.how, at: p.t }));
   return [...now, ...(S.history || [])].sort((a, b) => b.at - a.at);
 }
 const day = t => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const HOW = { stopped: "Stopped", before: "Read before" };
 function renderHistory() {
-  const h = history(), here = new Set(SHELF.map(s => s.id));
-  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/" aria-label="Back to the book">${I.back}</a><div class="mid">History</div></div></div>
-    <main class="lib">${h.length ? `<ul class="history">${h.map(b => `<li><div><b>${esc(b.title)}</b><span>${[HOW[b.how] || "Finished", b.pages && `${b.pages} pages`, day(b.at)].filter(Boolean).map(esc).join(" · ")}</span></div>
-      ${here.has(b.id) ? `<button class="linkbtn" data-reopen="${esc(b.id)}">${b.how === "stopped" ? "Pick it up again" : "Read again"}</button>` : ""}</li>`).join("")}</ul>`
+  const h = history();
+  app.innerHTML = `<div class="bar"><div class="in"><a class="ib" href="#/" aria-label="Back to the book">${I.back}</a><div class="mid">History</div><a class="linkbtn" href="#/search">Search</a></div></div>
+    <main class="lib">${h.length ? `<ul class="history">${h.map(b => `<li><div><b>${esc(b.title)}</b><span>${[b.author, HOW[b.how] || "Finished", b.pages && `${b.pages} pages`, day(b.at)].filter(Boolean).map(esc).join(" · ")}</span></div>
+      ${S.progress[`book/${b.id}`] ? `<button class="linkbtn" data-reopen="${esc(b.id)}">${b.how === "stopped" ? "Pick it up again" : "Read again"}</button>` : ""}</li>`).join("")}</ul>`
       : `<div class="empty">Books you finish or stop will be listed here.</div>`}</main>`;
+}
+
+// ───────── search ─────────
+// The whole catalogue (every English text on Project Gutenberg, every book on Standard Ebooks) is one file, searched here.
+let CAT = null;
+const plain = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+async function loadCatalogue() {
+  if (CAT) return CAT;
+  const r = await fetch("search/books.tsv");
+  if (!r.ok) throw new Error(r.status);
+  return CAT = (await r.text()).trim().split("\n").map(l => { const [id, title, author = "", words] = l.split("\t"); return { id, title, author, pages: words ? Math.max(1, Math.round(words / 300)) : 0, t: ` ${plain(title)} `, a: ` ${plain(author)} ` }; });
+}
+let VOCAB = null;
+function near(a, b) {                                      // one letter missing, added, wrong or swapped
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  let j = 0; while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  const x = a.length - i - j, y = b.length - i - j;
+  return x <= 1 && y <= 1 || x === 2 && y === 2 && a[i] === b[i + 1] && a[i + 1] === b[i];
+}
+function find(q) {
+  const want = plain(q), SMALL = new Set(["the", "a", "an", "of", "and", "by", "in"]);
+  let ws = want.split(" ").filter(w => w && !SMALL.has(w));
+  if (!ws.length) ws = want.split(" ").filter(Boolean);
+  if (!ws.length) return [];
+  const writer = CAT.reduce((n, b) => n + (ws.every(w => b.a.includes(` ${w} `)) ? 1 : 0), 0) >= 3;   // an author's name
+  const run = tests => {                                   // every word must be in the title or the author
+    const out = [];
+    for (const b of CAT) {
+      let pts = 0;
+      for (const ts of tests) {
+        let best = 0;
+        for (const [w, v] of ts) best = Math.max(best, b.t.includes(` ${w} `) ? 5 * v : b.a.includes(` ${w} `) ? 4 * v : b.t.includes(` ${w}`) ? 3 * v : b.a.includes(` ${w}`) ? 2.5 * v : w.length > 3 && b.t.includes(w) ? 1.5 * v : 0);
+        if (!best) { pts = 0; break; }
+        pts += best;
+      }
+      if (!pts) continue;
+      const t = b.t.trim().replace(/^(the|a|an) /, ""), w = want.replace(/^(the|a|an) /, "");
+      if (writer && ws.every(w => b.a.includes(` ${w} `))) pts += 20;
+      if (t === w) pts += 12; else if (t.startsWith(w)) pts += 4;
+      out.push({ b, pts: pts - Math.min(4, b.t.length / 25) + (b.id[0] === "s" ? 1.5 : 0) });
+    }
+    return out;
+  };
+  let hits = run(ws.map(w => [[w, 1]]));
+  if (hits.length < 5) {                                   // a spelling slip: "hart of darkness"
+    if (!VOCAB) { const v = new Map(); for (const b of CAT) for (const w of (b.t + b.a).split(" ")) if (w.length > 2) v.set(w, (v.get(w) || 0) + 1); VOCAB = v; }
+    const seen = new Set(hits.map(h => h.b.id));
+    const alts = ws.map(w => [[w, 1], ...(w.length > 3 ? [...VOCAB].filter(([v]) => v !== w && near(w, v)).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([v]) => [v, .7]) : [])]);
+    hits = hits.concat(run(alts).filter(h => !seen.has(h.b.id)));
+  }
+  const got = new Set(), out = [];
+  for (const { b } of hits.sort((x, y) => y.pts - x.pts)) {   // one entry per book: the best source comes first
+    const k = b.t.trim().replace(/^(the|a|an) /, "") + "|" + b.a.trim().split(" ").at(-1);
+    if (got.has(k)) continue;
+    got.add(k); out.push(b);
+    if (out.length === 40) break;
+  }
+  return out;
+}
+const hit = b => `<li><button data-open="${esc(b.id)}"><b>${esc(b.title)}</b><span>${[b.author, b.pages && `${b.pages} pages`, b.id.startsWith("se:") && "Standard Ebooks", b.id.startsWith("pg:") && "Project Gutenberg"].filter(Boolean).map(x => esc(String(x))).join(" · ")}</span></button></li>`;
+async function renderSearch() {
+  const open = openBooks(), started = new Set(Object.keys(S.progress)), next = SHELF.filter(s => !started.has(pkey(s)));
+  const idle = (open.length ? `<h3>My library</h3><ul class="hits">${open.map(hit).join("")}</ul>` : "") +
+    (next.length ? `<h3>Picked for you</h3><ul class="hits">${next.map(hit).join("")}</ul>` : "");
+  app.innerHTML = `<div class="bar"><div class="in">${open.length ? `<a class="ib" href="#/" aria-label="Back to the book">${I.back}</a>` : `<div class="word">Tale</div>`}<div class="mid"></div>
+      <a class="linkbtn" href="#/history">History</a><a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>
+    <main class="lib"><input id="q" type="search" placeholder="Title or author" aria-label="Search for a book by title or author" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <div id="found">${idle}</div></main>`;
+  const q = $("#q"), box = $("#found");
+  q.focus();
+  let wait;
+  const show = async () => {
+    if (!q.value.trim()) { box.innerHTML = idle; return; }
+    if (!CAT) box.innerHTML = `<p class="note">Getting the list of books…</p>`;
+    try { await loadCatalogue(); } catch { if (box.isConnected) box.innerHTML = `<p class="note">Couldn't get the list of books. Check your connection and try again.</p>`; return; }
+    if (!q.value.trim()) { box.innerHTML = idle; return; }
+    const r = find(q.value), said = plain(q.value).split(" ").filter(w => w.length > 2 && w !== "the" && w !== "and");
+    const sure = r.slice(0, 3).some(b => said.every(w => b.t.includes(` ${w} `) || b.a.includes(` ${w} `)));
+    box.innerHTML = r.length && !sure ? `<p class="note">No exact match; these are the closest. Books from after about 1930 are usually still in copyright, so they aren't on these sites.</p><ul class="hits">${r.slice(0, 8).map(hit).join("")}</ul>` : r.length ? `<ul class="hits">${r.map(hit).join("")}</ul>`
+      : `<p class="note">Not on Project Gutenberg or Standard Ebooks. They only have books whose copyright has ended, mostly from before 1930, so newer ones like Animal Farm aren't there.</p>`;
+  };
+  q.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(show, 160); });
+  loadCatalogue().catch(() => {});
 }
 
 // ───────── reader ─────────
@@ -202,34 +297,82 @@ function cuts(sections) {
   return out;
 }
 async function renderReader() {
-  const s = current();
-  if (!s) {
-    app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div><div class="mid"></div><a class="linkbtn" href="#/history">History</a></div></div>
-      <div class="col"><div class="empty">That's every book in this list.</div></div>`;
-    return;
-  }
-  const { sections, glossary = [] } = await getBook(s.id);
-  if (location.hash.replace(/^#\/?/, "")) return;           // you went elsewhere while it loaded
+  const s = { ...current() };
+  app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div><div class="mid"></div><a class="linkbtn" href="#/search">Search</a></div></div>
+    <div class="col"><div class="empty">Opening ${esc(s.title)}…</div></div>`;
+  const [book] = await Promise.all([getBook(s.id), own(s.id) ? null : Book.loadWords().catch(() => {})]);
+  if (location.hash.replace(/^#\/?/, "") || current()?.id !== s.id) return;   // you went elsewhere while it loaded
+  if (book.words) { s.pages = Math.max(1, Math.round(book.words / 300)); s.minutes = Math.max(1, Math.round(book.words / 240)); }
   const p = (S.progress[pkey(s)] ||= { done: false, t: Date.now() });
-  R = { s, p, sections, glossary, cuts: cuts(sections) };
+  R = { s, p, book, sections: book.sections, glossary: book.glossary || [], cuts: cuts(book.sections) };
   document.body.classList.add("reading"); wake(true);
   showStretch(R.cuts.findLastIndex(c => c <= Math.max(0, p.place?.k ?? 0)));
   restorePlace();
+  writeHints();
 }
+
+// ── Word Wise ──
+// Prepared books come with their meanings. For any other, Gemini writes them a part (about 12 pages) at a time, for
+// where you are and the next two parts, while you read; until then the ready-made dictionary fills in.
+const PART = 12, GROUP = 4;                                // sections; a hint shows again every GROUP (~4 pages)
+function hinted(from, to) {                                // the HTML of these sections, with their hints
+  const { sections, glossary, book, s } = R, low = [], out = [];
+  for (let k = from; k < to; k++) low.push(sections[k].toLowerCase());
+  const all = low.join("\n"), gl = glossary.filter(g => all.includes(g.word.toLowerCase())), have = new Set(gl.map(g => g.word.toLowerCase()));
+  let used = new Set();
+  for (let k = from; k < to; k++) {
+    if (k % GROUP === 0) used = new Set();
+    const mine = gl.filter(g => low[k - from].includes(g.word.toLowerCase()));
+    out.push(md(sections[k], { used, gloss: own(s.id) || book.done?.includes(Math.floor(k / PART)) ? mine : mine.concat(Book.readyHints(sections[k], have)) }));
+  }
+  return out;
+}
+let NO_HINTS = false;                                      // the helper has no key: the ready-made dictionary stays
+async function writeHints() {
+  const r = R;
+  if (!r || own(r.s.id) || r.writing || NO_HINTS) return;
+  const here = Math.floor(Math.max(0, r.p.place?.k ?? 0) / PART), last = Math.ceil(r.sections.length / PART);
+  const part = [here, here + 1, here + 2].find(n => n < last && !r.book.done.includes(n));
+  const busy = () => { const el = $("#busy"); if (el) el.textContent = R === r && !NO_HINTS && !r.book.done.includes(Math.floor(Math.max(0, r.p.place?.k ?? 0) / PART)) ? "Writing Word Wise…" : ""; };
+  busy();
+  if (part === undefined) return;
+  r.writing = true;
+  let pause = 0;
+  try {
+    const text = r.sections.slice(part * PART, (part + 1) * PART).map(b => b.replace(/^## .*$/gm, "").replace(/\*/g, "").replace(/^> /gm, "")).join("\n").trim();
+    const have = new Set(r.glossary.map(g => g.word.toLowerCase()));
+    const a = await fetch(`${SB}/functions/v1/tale-words`, { method: "POST", headers: { apikey: SBK, "Content-Type": "application/json" },
+      body: JSON.stringify({ title: r.s.title, author: r.s.author || "", text, words: Book.hardWords(text, have) }) });
+    if (a.status === 501) { NO_HINTS = true; return; }
+    if (!a.ok) throw new Error(a.status);
+    for (const g of (await a.json()).hints) if (!have.has(g.word.toLowerCase())) r.glossary.push(g);
+    r.book.glossary = r.glossary; r.book.done.push(part); r.fails = 0;
+    if (!closed(r.s)) keepBook(r.s.id, r.book).catch(() => {});
+    if (R === r) reHint(part);
+  } catch { r.fails = (r.fails || 0) + 1; pause = Math.min(10, r.fails) * 30000; }
+  finally {
+    r.writing = false; busy();
+    if (R === r && !NO_HINTS) setTimeout(() => R === r && writeHints(), pause + 500);
+  }
+}
+function reHint(part) {                                    // put a part's new hints in; hints float, so no line moves
+  const a = Math.max(R.cuts[R.i], Math.floor(part * PART / GROUP) * GROUP), b = Math.min(R.cuts[R.i + 1] ?? R.sections.length, (part + 1) * PART);
+  if (a >= b) return;
+  hinted(a, b).forEach((h, j) => { const el = $(`[data-sec="${a + j}"]`); if (el) el.innerHTML = h; });
+  spaceHints();
+}
+
 function showStretch(i) {
-  const { s, sections, glossary } = R, from = R.cuts[i], to = R.cuts[i + 1] ?? sections.length, last = to === sections.length;
-  const part = sections.slice(from, to), low = part.map(b => b.toLowerCase()), all = low.join("\n");
-  const gl = glossary.filter(g => all.includes(g.word.toLowerCase()));
-  const used = [], PART = 4;                                // a hint shows again every PART sections (~4 pages)
+  const { s, sections } = R, from = R.cuts[i], to = R.cuts[i + 1] ?? sections.length, last = to === sections.length;
+  const html = hinted(from, to);
   R.i = i; walk.line = null;
-  app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div><div class="mid"></div>
-      <button class="linkbtn" data-act="ask">Stop this book</button><a class="linkbtn" href="#/history">History</a>
+  app.innerHTML = `<div class="bar"><div class="in"><div class="word">Tale</div><div class="mid" id="busy"></div>
+      <a class="linkbtn" href="#/search">Search</a><button class="linkbtn" data-act="ask">Stop</button><a class="linkbtn" href="#/history">History</a>
       <a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>
     <article class="story">
       ${i === 0 ? `<h1>${esc(s.title)}</h1><div class="meta">${[s.author || LIST, s.year, meta(s)].filter(Boolean).map(x => esc(String(x))).join(" · ")}</div>`
         : `<button class="linkbtn earlier" data-go="${i - 1}">Earlier chapters</button>`}
-      <div id="thread">${part.map((b, j) => `<section class="sec${from + j === 0 ? " first" : ""}" data-sec="${from + j}">${
-        md(b, { gloss: gl.filter(g => low[j].includes(g.word.toLowerCase())), used: (used[j >> 2] ||= new Set()) })}</section>`).join("")}</div>
+      <div id="thread">${html.map((h, j) => `<section class="sec${from + j === 0 ? " first" : ""}" data-sec="${from + j}">${h}</section>`).join("")}</div>
       <div class="end">${last ? `<p class="tbc">The end.</p>` : ""}
         <div class="endnext">${last ? `<button class="primary" data-act="done"><span>Finished</span>${I.right}</button>`
           : `<button class="primary" data-go="${i + 1}"><span>Continue</span>${I.right}</button>`}</div></div>
@@ -269,12 +412,13 @@ function goStretch(i) {
   R.settle = 0;
   walk.line = null;
   if (back) { const l = textLines(); toLine(l.at(-1)); } else firstLine();
-  R.p.place = back ? placeNow() : { k: R.cuts[i], f: 0 };
+  R.p.place = { ...(back ? placeNow() : { k: R.cuts[i], f: 0 }), ...info(R.s) };
   R.p.t = Date.now(); save(); sync.soon();
+  writeHints();
 }
 function askStop() {
   if ($("#ask")) return $("#ask").remove();
-  document.body.insertAdjacentHTML("beforeend", `<div id="ask" role="dialog" aria-label="Stop this book"><p>Stop <b>${esc(R.s.title)}</b>? The next book in the list will open. You can pick this one up again from History.</p>
+  document.body.insertAdjacentHTML("beforeend", `<div id="ask" role="dialog" aria-label="Stop this book"><p>Stop <b>${esc(R.s.title)}</b>? You can pick it up again from History.</p>
     <div><button class="btn" data-stop="stopped">Not for me</button><button class="btn" data-stop="before">Already read it</button><button class="linkbtn" data-stop="">Keep reading</button></div></div>`);
 }
 
@@ -390,7 +534,8 @@ function setPlace() {
   if (!R || !document.body.classList.contains("reading") || Date.now() < (R.settle || 0)) return;
   const pl = placeNow(), old = R.p.place;
   if (old && old.k === pl.k && Math.abs(old.f - pl.f) < 0.005) return;
-  R.p.place = pl; R.p.t = Date.now(); save(); sync.soon();
+  R.p.place = { ...pl, ...info(R.s) }; R.p.t = Date.now(); save(); sync.soon();
+  writeHints();
 }
 function leaving() { setPlace(); sync.push(true); }
 addEventListener("pagehide", leaving);
@@ -431,17 +576,19 @@ function renderSettings() {
 
 // ───────── one click handler ─────────
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-act],[data-toggle],[data-fs],[data-go],[data-stop],[data-reopen]");
+  const t = e.target.closest("[data-act],[data-toggle],[data-fs],[data-go],[data-stop],[data-reopen],[data-open]");
   if (!t) return;
   const d = t.dataset, st = S.settings;
   if (d.go) return goStretch(+d.go);
-  if (d.reopen) { reopen(d.reopen); location.hash = "#/"; return; }
-  if ("stop" in d) { $("#ask")?.remove(); if (d.stop && R) { closeBook(R.s, d.stop); route(); } return; }
+  const start = s => { openBook(s); if (/^#?\/?$/.test(location.hash)) route(); else location.hash = "#/"; };
+  if (d.reopen) return start({ id: d.reopen, ...info(S.progress[`book/${d.reopen}`].place) });
+  if (d.open) { const b = SHELF.find(s => s.id === d.open) || openBooks().find(s => s.id === d.open) || CAT?.find(s => s.id === d.open); if (b) start(b); return; }
+  if ("stop" in d) { $("#ask")?.remove(); if (d.stop && R) { closeBook(R.s, d.stop); location.hash = "#/search"; } return; }
   if (d.toggle) { st[d.toggle] = !st[d.toggle]; save(); applySettings(); return renderSettings(); }
   if (d.fs) { st.fs = Math.min(26, Math.max(15, st.fs + +d.fs)); save(); applySettings(); return renderSettings(); }
   switch (d.act) {
     case "ask": return askStop();
-    case "done": closeBook(R.s, "read"); route(); return;
+    case "done": closeBook(R.s, "read"); location.hash = "#/search"; return;
   }
 });
 for (const k of ["books", "later", "lastLong", "current"]) delete S[k];  // left over from the library and the swipe deck

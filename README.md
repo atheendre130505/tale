@@ -1,23 +1,34 @@
 # Tale
 
-One good book at a time, from a hand-picked list. Tale opens straight into the book. If you like it, keep reading; if
-not, stop it and the next one in the list opens. The list now is **Short classics**; **Leo Tolstoy** is paused.
+Search for a book, tap it, and read it here. Tale finds it on **Standard Ebooks** (about 1,550 carefully edited classics)
+or **Project Gutenberg** (about 62,000 English texts), adds it to your library and opens it. Next time, Tale opens
+straight into the book you were on.
 
 It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add to Home screen**.
 
 ## Using it
+- **Search:** a title, an author, or both; small spelling slips are fine. Only books whose copyright has ended are there.
+- **My library**, on the search page, is every book you've started.
 - **Reading:** your place is remembered. A long novel comes a stretch at a time, with **Continue** at the end of each.
 - **Line by line:** one notch of the mouse wheel, or an up/down arrow key, moves the reading ruler exactly one line.
 - **Word Wise:** small meanings above anything that could make you pause: less common words, old phrases, and who each
   character is (without giving the story away). Select any other word for its dictionary meaning.
-- **Stop this book:** *Not for me* or *Already read it*. The next book opens.
+- **Stop:** *Not for me* or *Already read it*. It leaves your library and goes to History.
 - **History:** what you've finished or stopped. Any book there can be picked up again, at the place you left it.
-- Only the book you're on is kept on your device.
+- The ten latest books you're reading are kept on your device, so they open without a connection.
+
+## How a searched book gets here
+- The catalogue is `site/search/books.tsv`, made by `python pipeline/catalogue.py`; run it now and then for new books.
+- `site/book.js` loads the text. Standard Ebooks allows that directly; Gutenberg doesn't, so a small function on the
+  Supabase project `read-xp-sync` (`tale-book`) passes its pages on.
+- **Word Wise** for a searched book comes from the function `tale-words`, which asks Gemini for a part at a time while you
+  read. It needs the key as the secret `GEMINI_API_KEY` in that Supabase project (Edge Functions, Secrets). Without it, or
+  until it answers, the ready-made dictionary `site/search/hints.json` is used (made by `python pipeline/lexicon.py`).
 
 ## Lists
-A list is a file in `lists/`, in reading order: each book's title, year, and where its text is (a Standard Ebooks path,
+The "Picked for you" books. A list is a file in `lists/`, in reading order: each book's title, year, and where its text is (a Standard Ebooks path,
 or a Gutenberg number). Nothing is rated; being on the list is the choice. For now, books over 250 pages are left out.
-The list you build is the one Tale opens on; a paused list keeps its books and your places. To build one:
+The list you build is the one Tale shows; a paused list keeps its books and your places. To build one:
 
     pip install -r requirements.txt
     python pipeline/build.py short-classics
