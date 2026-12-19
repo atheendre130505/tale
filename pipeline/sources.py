@@ -8,8 +8,8 @@ import requests
 from standard_ebooks import UA, se_sections, words
 
 PG_MIRROR = "https://gutenberg.pglaf.org/cache/epub/{n}/pg{n}-images.html"
-JUNK = re.compile(r"transcriber|produced from|project gutenberg|copyright|all rights reserved|this ebook|"
-                  r"\bvol\. ?\d|\bpp?\. ?\d|^\W*(illustrat|by )", re.I)
+JUNK = re.compile(r"transcriber.s? note|produced from|project gutenberg|all rights reserved|this ebook", re.I)
+FRONT = re.compile(r"copyright|\bvol\. ?\d|\bpp?\. ?\d|^\W*(illustrat|by )", re.I)      # only ahead of the first real paragraph
 DROP = ("//*[contains(@class,'pg-boilerplate') or contains(@class,'pagenum') or contains(@class,'transnote') or "
         "contains(@class,'ws-noexport') or contains(@class,'noprint') or contains(@class,'reference') or contains(@class,'toc') or "
         "contains(@class,'licenseContainer') or contains(@class,'wst-header') or @id='pg-header' or @id='pg-footer' or @id='headertemplate']"
@@ -43,7 +43,7 @@ def blocks_from(markup):
     blocks = []
     for el in doc.xpath("//p|//h2|//h3|//h4"):
         t = re.sub(r"\s+", " ", _inline(el)).strip()
-        if not t or JUNK.search(t[:200]) and words(t) < 60:
+        if not t or words(t) < 60 and (JUNK.search(t[:200]) or not blocks and FRONT.search(t[:200]) or re.match(r"\W*illustrat", t, re.I)):
             continue
         head = el.tag != "p"
         if not blocks and (head or words(t) < 12):

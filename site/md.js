@@ -51,6 +51,7 @@
     s = s.replace(/<rt>[\s\S]*?<\/rt>/gi, "");             // hint text never shows inline
     s = s.replace(/<\/?[a-z][^>]*>/gi, "");                // any other stray tag
     s = esc(s);
+    s = s.replace(/\ue000/g, "<br>");
     s = s.replace(MARK, (m, i) => o.gloss ? `<x-w data-h="${esc(hints[i][1])}">${esc(hints[i][0])}</x-w>` : esc(hints[i][0]));
     s = s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<i>$2</i>");
     if (o.gloss?.length) s = gloss(s, o.gloss, o.used || new Set());
@@ -71,6 +72,11 @@
       const line = raw.trim();
       let m;
       if (!line) { flushPara(); flushList(); continue; }
+      if (o.book && (m = line.match(/^!\[(\d+)\|(\d+)x(\d+)\]$/))) {    // a picture: filled in by the app
+        flushPara(); flushList();
+        out.push(`<figure><img data-pic="${m[1]}" width="${m[2]}" height="${m[3]}" alt="Picture from the book"></figure>`); continue;
+      }
+      if (o.book && !/^(>|#{1,6}\s)/.test(line)) { para.push(line); continue; }
       if ((m = line.match(/^[-*•]\s+(.*)/)) || (m = line.match(/^\d+[.)]\s+(.*)/))) {
         flushPara();
         const tag = /^\d/.test(line) ? "ol" : "ul";

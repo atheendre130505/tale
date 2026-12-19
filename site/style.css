@@ -261,15 +261,23 @@ body.reading .after { padding-bottom:40vh; }
 .history span { font-size:13px; color:var(--dim); }
 .history .linkbtn { flex:none; }
 
-/* ── search ── */
+/* ── the library ── */
 .lib h3 { font:500 12px var(--ui); color:var(--dim); text-transform:uppercase; letter-spacing:.09em; margin:28px 0 4px; }
-#q { width:100%; box-sizing:border-box; font:18px var(--ui); color:var(--fg); background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:10px 0 6px; outline:none; -webkit-appearance:none; }
-#q:focus { border-color:var(--acc); } #q::placeholder { color:var(--dim); }
+.add { display:block; position:relative; border:1.5px dashed var(--line); border-radius:16px; padding:24px 20px; margin:10px 0 6px; text-align:center; }
+.add:hover, .add:focus-within { border-color:var(--acc); }
+.add input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:0; }
+.add b { display:block; font:600 17px var(--ui); color:var(--fg); margin-bottom:5px; } .add span { font:13.5px/1.5 var(--ui); color:var(--dim); }
+#news p { font:14.5px/1.5 var(--ui); color:var(--text); margin:8px 4px; overflow-wrap:anywhere; } #news .bad { color:var(--acc); }
 .hits { list-style:none; margin:0; padding:0; }
-.hits button { display:block; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); padding:13px 4px; color:var(--text); cursor:pointer; }
-.hits button:hover, .hits button:focus-visible { background:var(--sunk); outline:none; }
+.hits li { display:flex; align-items:center; border-bottom:1px solid var(--line); }
+.hits [data-open] { display:block; flex:1; min-width:0; text-align:left; background:none; border:0; padding:13px 4px; color:var(--text); cursor:pointer; }
+.hits [data-open]:hover, .hits [data-open]:focus-visible { background:var(--sunk); outline:none; }
 .hits b { display:block; font:600 18px/1.3 var(--font); color:var(--fg); overflow-wrap:anywhere; }
 .hits span { font:13px/1.5 var(--ui); color:var(--dim); }
-.lib .note { font:15px/1.6 var(--ui); color:var(--dim); margin:22px 4px; }
 #busy { text-align:center; font-size:12.5px; }
 @media (max-width:520px) { .bar .linkbtn { padding:8px 7px; } #busy { display:none; } }
+
+/* ── pictures in a book ── */
+#thread figure { margin:0 0 1em; text-align:center; }
+#thread img { display:inline-block; max-width:100%; max-height:70vh; width:auto; height:auto; border-radius:4px; vertical-align:top; background:var(--sunk); }
+body.on-pic #ruler .band { background:transparent; }
