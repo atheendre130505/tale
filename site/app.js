@@ -297,7 +297,7 @@ async function checkBooks() {
   checking = true;
   try {
     for (const [id, card] of Object.entries(S.books || {})) {
-      if (card.check) continue;
+      if (card.check || S.progress[`book/${id}`]?.place?.how) continue;   // only books listed in the library, not ones in History
       const book = await getBook(id);
       const all = book.sections.join("\n").replace(/^(## |!\[).*$/gm, "").replace(/\*/g, "").replace(/^> /gm, "").match(/\S+/g) || [];
       if (all.length < 300) { card.check = notReal("too short to be a book"); save(); continue; }
