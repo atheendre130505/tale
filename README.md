@@ -13,10 +13,8 @@ It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add t
 - **Pictures** stay pictures, where they belong in the text. The ruler stops on each one.
 - **Scans** are read by OCR (Tesseract, English) in the browser, about a second a page on a laptop. What isn't text is cut
   out and kept as a picture. Keep Tale open while it works.
-- **Is it real?** After you add one, Tale shows **Real** only if Open Library lists it, your word count makes sense for its
-  printed pages, and Gemini sees the book's ending in your copy. Anything wrong or unsure shows **Not real**, with the
-  reason; the book is still added. Open Library gets the title and author. If those checks pass, Gemini gets them too, with
-  the first 250 words and the last 600.
+- **Is it real?** After you add one, Gemini opens pages about the book and compares your word count with what they say. It
+  shows **Real** or **Not real**, with the reason; the book is added either way. Only the title, author and count are sent.
 - **My library** holds up to 50 books, on this device only.
 - **Reading:** your place is remembered. A long novel comes a stretch at a time, with **Continue** at the end of each.
 - **Line by line:** one notch of the mouse wheel, or an up/down arrow key, moves the reading ruler exactly one line.
@@ -32,8 +30,8 @@ It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add t
 - `site/vendor/` holds pdf.js (PDF), foliate-js (Kindle) and Tesseract (OCR), with their licences.
 - **Word Wise** for an uploaded book comes from the Supabase function `tale-words`, which sends Gemini about 12 pages of text
   at a time while you read. It needs the key as the secret `GEMINI_API_KEY` in the project `read-xp-sync` (Edge Functions,
-  Secrets). The same function checks that a book is whole. Without it, the ready-made dictionary `site/search/hints.json` is used (made by `python pipeline/lexicon.py`),
-  books aren't checked, and no text leaves the device.
+  Secrets). The same function does the check above. Without it, books aren't checked, the ready-made dictionary `site/search/hints.json` is used (made by `python pipeline/lexicon.py`),
+  and no text leaves the device.
 
 ## Lists
 The "Already here" books. A list is a file in `lists/`, in reading order: each book's title, year, and where its text is (a Standard Ebooks path,

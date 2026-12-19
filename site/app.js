@@ -28,10 +28,10 @@ const dayKey = t => new Date(t).toLocaleDateString("en-CA");
   for (const k of Object.keys(S.progress)) if (k.slice(0, 10) < cut) { delete S.progress[k]; }
 })();
 
-// ───────── look: always dark, serif, with word hints and the reading ruler ─────────
+// ───────── look: always black, a book serif, with word hints and the reading ruler ─────────
 function applySettings() {
   const st = S.settings, r = document.documentElement;
-  r.dataset.theme = "dark"; r.dataset.font = "source";
+  r.dataset.theme = "dark"; r.dataset.font = "literata";
   r.style.setProperty("--fs", st.fs + "px");
   document.body.classList.add("ruler-on", "hints");
   $('meta[name="theme-color"]').setAttribute("content", getComputedStyle(r).getPropertyValue("--bg").trim() || "#faf9f5");
@@ -270,49 +270,23 @@ async function addFiles(files, auto = false) {               // auto: from the w
 }
 
 // ── is it the real, whole book? ──
-// A book shows as "Real" only when everything agrees; if anything is wrong or unsure, it shows "Not real" and why. Open
-// Library has to list it with a page count, and your words for each of those printed pages have to make sense (a page holds
-// about 170 to 600; pages change with the font, words don't). Only then is Gemini asked one thing, which the catalogue
-// can't say: does your text reach the book's ending? The book is added either way.
-const notReal = why => ({ bad: true, text: `Not real: ${why}` });
-function lengthWrong(words, pages) {                       // what the catalogue alone can tell; null: nothing wrong
-  const n = x => x.toLocaleString("en-US");
-  if (!(pages >= 20)) return notReal("Open Library doesn't list it with a page count");
-  if (words / pages < 170) return notReal(`looks cut off, ${n(words)} words for a book of ${pages} printed pages`);
-  if (words / pages > 600) return notReal(`much longer than the printed book of ${pages} pages`);
-  return null;
-}
-function verdict(words, pages, ending) {
-  return lengthWrong(words, pages) || (ending === "yes" ? { text: `Real: whole book (${words.toLocaleString("en-US")} words; printed, ${pages} pages)` } : notReal("can't confirm it reaches the book's ending"));
-}
-async function printedPages(title, author) {               // 0: the catalogue doesn't have it
-  const plain = t => String(t).toLowerCase().split(/[:(;]/)[0].replace(/^(the|a|an) /, "").replace(/[^\p{L}\p{N}]+/gu, "");
-  const r = await fetch(`https://openlibrary.org/search.json?${new URLSearchParams({ title, ...(author ? { author } : {}), limit: 5, fields: "title,number_of_pages_median" })}`);
-  if (!r.ok) throw new Error(`catalogue ${r.status}`);
-  return (await r.json()).docs.find(d => plain(d.title) === plain(title) && d.number_of_pages_median)?.number_of_pages_median || 0;
-}
+// Gemini does the judging: the helper gives it pages to open and your word count (words, not pages: pages change with the
+// font), and it answers real or not, and why. Only the title, the author and the count are sent. The book is added either way.
 let checking = false;
 async function checkBooks() {
   if (checking) return;
   checking = true;
   try {
     for (const [id, card] of Object.entries(S.books || {})) {
-      if (card.check || S.progress[`book/${id}`]?.place?.how) continue;   // only books listed in the library, not ones in History
+      if (card.check?.v === 3 || S.progress[`book/${id}`]?.place?.how) continue;   // only books listed in the library, not ones in History
       const book = await getBook(id);
-      const all = book.sections.join("\n").replace(/^(## |!\[).*$/gm, "").replace(/\*/g, "").replace(/^> /gm, "").match(/\S+/g) || [];
-      if (all.length < 300) { card.check = notReal("too short to be a book"); save(); continue; }
-      const pages = await printedPages(card.title, card.author);
-      let check = lengthWrong(book.words, pages);
-      if (!check) {
-        const r = await fetch(`${SB}/functions/v1/tale-words`, { method: "POST", headers: { apikey: SBK, "Content-Type": "application/json" },
-          body: JSON.stringify({ check: true, title: card.title, author: card.author || "", opening: all.slice(0, 250).join(" "), ending: all.slice(-600).join(" ") }) });
-        if (!r.ok) break;                                  // no key, busy or out of quota: next time
-        const a = await r.json();
-        if (typeof a.ending !== "string") break;
-        check = verdict(book.words, pages, a.ending);
-      }
+      const r = await fetch(`${SB}/functions/v1/tale-words`, { method: "POST", headers: { apikey: SBK, "Content-Type": "application/json" },
+        body: JSON.stringify({ check: true, title: card.title, author: card.author || "", words: book.words }) });
+      if (!r.ok) break;                                    // Gemini is busy or out of quota: next time
+      const a = await r.json();
+      if (typeof a.real !== "boolean") break;
       if (!S.books?.[id]) continue;                        // deleted meanwhile
-      S.books[id].check = check; save();
+      S.books[id].check = { v: 3, bad: !a.real, text: `${a.real ? "Real" : "Not real"}: ${a.why}` }; save();
       if (S.books[id].check.bad) news.push({ text: `${card.title}: ${S.books[id].check.text}.`, bad: true });
       if (inLibrary()) renderLibrary();
     }
