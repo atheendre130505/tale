@@ -74,7 +74,7 @@
       if (!line) { flushPara(); flushList(); continue; }
       if (o.book && (m = line.match(/^!\[(\d+)\|(\d+)x(\d+)\]$/))) {    // a picture: filled in by the app
         flushPara(); flushList();
-        out.push(`<figure><img data-pic="${m[1]}" width="${m[2]}" height="${m[3]}" alt="Picture from the book"></figure>`); continue;
+        out.push(`<figure><img data-pic="${m[1]}" style="width:min(100%, ${m[2]}px, calc(70vh * ${(m[2] / m[3]).toFixed(4)}));aspect-ratio:${m[2]}/${m[3]}" alt="Picture from the book"></figure>`); continue;
       }
       if (o.book && !/^(>|#{1,6}\s)/.test(line)) { para.push(line); continue; }
       if ((m = line.match(/^[-*•]\s+(.*)/)) || (m = line.match(/^\d+[.)]\s+(.*)/))) {

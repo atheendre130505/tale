@@ -279,5 +279,6 @@ body.reading .after { padding-bottom:40vh; }
 
 /* ── pictures in a book ── */
 #thread figure { margin:0 0 1em; text-align:center; }
-#thread img { display:inline-block; max-width:100%; max-height:70vh; width:auto; height:auto; border-radius:4px; vertical-align:top; background:var(--sunk); }
+#thread img { display:inline-block; height:auto; color:transparent; border-radius:4px; vertical-align:top; background:var(--sunk); }
 body.on-pic #ruler .band { background:transparent; }
+.folder { font:13.5px/1.6 var(--ui); color:var(--dim); margin:10px 4px 0; } .folder b { color:var(--text); font-weight:500; overflow-wrap:anywhere; } .folder .linkbtn { color:var(--acc); padding:4px 6px; }

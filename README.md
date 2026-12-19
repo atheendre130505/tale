@@ -8,6 +8,8 @@ It's a plain web page. On your phone, open it in **Brave**, then ⋮ → **Add t
 ## Using it
 - **Add books:** choose files or drop them in. EPUB, PDF, scans and photos of pages, Kindle (MOBI, AZW3), TXT, HTML, ZIP
   (a web page with its pictures), FB2 and Word. Copy-protected (DRM) files and Kindle's KFX can't be opened.
+- **A folder that loads by itself** (on a computer): choose it once in the Library. Whenever Tale is open, any new book file
+  in it is added. Brave needs `brave://flags/#file-system-access-api` enabled. `books_downloaded/` here is git-ignored.
 - **Pictures** stay pictures, where they belong in the text. The ruler stops on each one.
 - **Scans** are read by OCR (Tesseract, English) in the browser, about a second a page on a laptop. What isn't text is cut
   out and kept as a picture. Keep Tale open while it works.

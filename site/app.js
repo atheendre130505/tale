@@ -228,25 +228,28 @@ function renderLibrary() {
       <a class="linkbtn" href="#/history">History</a><a class="ib" href="#/settings" aria-label="Settings">${I.gear}</a></div></div>
     <main class="lib">
       <label class="add"><input id="files" type="file" multiple ${/Android|iPhone|iPad/i.test(navigator.userAgent) ? "" : `accept="${ACCEPT}"`}><b>Add books</b><span>Choose files or drop them here: EPUB, PDF, scans, Kindle (MOBI, AZW3), TXT, HTML, ZIP, Word</span></label>
+      ${folderRow()}
       <div id="news" role="status">${news.map(n => `<p class="${n.bad ? "bad" : ""}">${esc(n.text)}</p>`).join("")}</div>
       ${mine.length ? `<h3>My library</h3><ul class="hits">${mine.map(bookRow).join("")}</ul>` : ""}
       ${picks.length ? `<h3>Already here</h3><ul class="hits">${picks.map(bookRow).join("")}</ul>` : ""}</main>`;
 }
 const inLibrary = () => !R && !!$("#files");
-async function addFiles(files) {
-  if (!files.length) return;
-  if (adding) { news.unshift({ text: "Still adding the last files. Try again in a moment.", bad: true }); if (inLibrary()) renderLibrary(); return; }
-  adding = true; news = []; wake(true);
+async function addFiles(files, auto = false) {               // auto: from the watched folder, so quietly
+  const settled = new Set();                               // files that needn't be tried again
+  if (!files.length) return settled;
+  if (adding) { if (auto) return settled; news.unshift({ text: "Still adding the last files. Try again in a moment.", bad: true }); if (inLibrary()) renderLibrary(); return settled; }
+  adding = true; if (!auto || news.length > 20) news = []; wake(true);
   const show = () => { if (inLibrary()) renderLibrary(); };
   for (const file of files) {
     const line = { text: `Reading ${file.name}…` };
     news.push(line); show();
-    const say = t => { line.text = `Reading ${file.name}: ${t}…`; const el = $("#news p:last-child"); if (el) el.textContent = line.text; };
+    const say = t => { line.text = `Reading ${file.name}: ${t}…`; const el = $("#news p:last-child"); if (el) el.textContent = line.text; if (R && $("#busy")) $("#busy").textContent = `Adding ${file.name.slice(0, 40)}…`; };
     const end = (text, bad) => { line.text = text; line.bad = bad; show(); };
     try {
       if (Object.keys(S.books || {}).length >= MAX_BOOKS) throw new Error(`your library is full (${MAX_BOOKS} books). Finish or delete one first`);
       const b = await Import.importFile(file, say);
-      if (S.books?.[b.id]) { end(`${b.title} is already in your library.`); continue; }
+      settled.add(file);
+      if (S.books?.[b.id]) { if (auto) { news.splice(news.indexOf(line), 1); show(); } else end(`${b.title} is already in your library.`); continue; }
       try {
         const c = await store();
         for (const [n, p] of b.pics.entries()) await c.put(`${keyOf(b.id)}/pic/${n}`, new Response(p.blob, { headers: { "Content-Type": p.blob.type || "image/jpeg" } }));
@@ -258,9 +261,66 @@ async function addFiles(files) {
       const p = S.progress[`book/${b.id}`];
       if (p?.place?.how) { p.place = p.place.how === "stopped" ? { k: p.place.k, f: p.place.f } : { k: 0, f: 0 }; p.t = Date.now(); sync.soon(); }   // added again: back in the library
       save(); end(`Added ${b.title}${b.pics.length ? `, with ${b.pics.length} ${b.pics.length === 1 ? "picture" : "pictures"}` : ""}. ${b.note}`.trim());
-    } catch (e) { end(`Couldn't add ${file.name}: ${e.message.replace(/\.$/, "")}.`, true); }
+      if (R && $("#busy")) { const el = $("#busy"); el.textContent = `Added ${b.title}`; setTimeout(() => { if (el.textContent.startsWith("Added ")) el.textContent = ""; }, 8000); }
+    } catch (e) { if (!/library is full|connection|no room/.test(e.message)) settled.add(file); end(`Couldn't add ${file.name}: ${e.message.replace(/\.$/, "")}.`, true); }
   }
   adding = false; if (!R) wake(false);
+  return settled;
+}
+
+// ── a folder that loads by itself ──
+// Chosen once (the browser asks you); after that Tale looks in it whenever it's open and adds any new book file. Needs a
+// computer, and in Brave the flag "File System Access API". The folder is remembered in IndexedDB, as only that can hold it.
+const canWatch = () => "showDirectoryPicker" in window;
+const box = (mode, f) => new Promise((ok, no) => {
+  const o = indexedDB.open("tale", 1);
+  o.onupgradeneeded = () => o.result.createObjectStore("kv");
+  o.onerror = () => no(o.error);
+  o.onsuccess = () => { const t = o.result.transaction("kv", mode), r = f(t.objectStore("kv")); t.oncomplete = () => { ok(r.result); o.result.close(); }; t.onerror = () => no(t.error); };
+});
+let folder = null, folderState = "none", looking = false;   // none, ask (permission needed again), on, gone
+async function findFolder() {
+  if (!canWatch()) return;
+  folder = await box("readonly", k => k.get("folder")).catch(() => null) || null;
+  folderState = !folder ? "none" : await folder.queryPermission({ mode: "read" }).catch(() => "prompt") === "granted" ? "on" : "ask";
+  if (inLibrary()) renderLibrary();
+  lookInFolder();
+}
+async function chooseFolder() {
+  try {
+    if (folder && folderState === "ask") { if (await folder.requestPermission({ mode: "read" }) !== "granted") return; }
+    else { folder = await showDirectoryPicker({ id: "tale-books", mode: "read" }); await box("readwrite", k => k.put(folder, "folder")); S.folderSeen = []; save(); }
+    folderState = "on"; renderLibrary(); lookInFolder();
+  } catch (e) { if (e.name !== "AbortError") { news = [{ text: `Couldn't open that folder: ${e.message}`, bad: true }]; renderLibrary(); } }
+}
+async function lookInFolder() {
+  if (folderState !== "on" || looking || adding || document.visibilityState !== "visible") return;
+  looking = true;
+  try {
+    const seen = new Set(S.folderSeen || []), here = new Set(), fresh = [], mark = f => `${f.name}|${f.size}|${f.lastModified}`;
+    for await (const h of folder.values()) {
+      if (h.kind !== "file" || h.name.startsWith(".") || !ACCEPT.split(",").some(x => h.name.toLowerCase().endsWith(x))) continue;
+      const f = await h.getFile(); here.add(mark(f));
+      if (!seen.has(mark(f)) && f.size && Date.now() - f.lastModified > 3000) fresh.push(f);   // not one still being saved
+    }
+    S.folderSeen = [...seen].filter(m => here.has(m)); save();
+    for (const f of fresh) {                               // one at a time, remembered at once, so nothing is done twice
+      const done = await addFiles([f], true);
+      if (!done.has(f)) break;
+      S.folderSeen.push(mark(f)); save();
+    }
+  } catch (e) { folderState = e.name === "NotFoundError" ? "gone" : "ask"; if (inLibrary()) renderLibrary(); }
+  finally { looking = false; }
+}
+setInterval(lookInFolder, 15000);
+addEventListener("focus", () => lookInFolder());
+function folderRow() {
+  const b = t => `<button class="linkbtn" data-act="folder">${t}</button>`;
+  if (!canWatch()) return navigator.brave && !/Android|iPhone|iPad/i.test(navigator.userAgent) ? `<p class="folder">To load books from a folder by themselves: open <b>brave://flags/#file-system-access-api</b>, choose Enabled and relaunch Brave.</p>` : "";
+  return `<p class="folder">${folderState === "on" ? `New books in <b>${esc(folder.name)}</b> are added by themselves. ${b("Change folder")}`
+    : folderState === "ask" ? `Tale needs your OK to look in <b>${esc(folder.name)}</b> again. ${b("Allow")}`
+    : folderState === "gone" ? `The folder <b>${esc(folder.name)}</b> isn't there any more. ${b("Choose a folder")}`
+    : `Or choose a folder, and any book you save in it is added by itself. ${b("Choose a folder")}`}</p>`;
 }
 document.addEventListener("change", e => { if (e.target.id === "files") { const f = [...e.target.files]; e.target.value = ""; addFiles(f); } });
 for (const ev of ["dragover", "drop"]) document.addEventListener(ev, e => {
@@ -577,6 +637,7 @@ document.addEventListener("click", e => {
   if (d.fs) { st.fs = Math.min(26, Math.max(15, st.fs + +d.fs)); save(); applySettings(); return renderSettings(); }
   switch (d.act) {
     case "ask": return askStop();
+    case "folder": if (folderState === "gone") folder = null; chooseFolder(); return;
     case "done": closeBook(R.s, "read"); location.hash = "#/library"; return;
   }
 });
@@ -584,7 +645,7 @@ for (const k of Object.keys(S.books || {})) if (own(k)) delete S.books[k];
 for (const k of ["later", "lastLong", "current"]) delete S[k];  // left over from the library and the swipe deck
 applySettings();
 navigator.storage?.persist?.().catch(() => {});
-Promise.race([sync.pull().catch(() => {}), new Promise(r => setTimeout(r, 4000))]).finally(route);
+Promise.race([sync.pull().catch(() => {}), new Promise(r => setTimeout(r, 4000))]).finally(async () => { await route(); findFolder(); });
 
 // ───────── dictionary: select a word while reading to see what it means ─────────
 // From the Free Dictionary API (dictionaryapi.dev, free and open, built on Wiktionary). Only the selected word is sent.
